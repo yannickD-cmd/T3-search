@@ -1,0 +1,14 @@
+.venv/
+AGENTS.md
+.scratch/
+.browsers/
+.supabase/
+supabase/.temp/
+__pycache__/
+*.pyc
+*.zip
+*.sqlite*
+.env*
+*.private.*
+out/
+nouveaux.json

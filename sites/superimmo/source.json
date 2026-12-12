@@ -1,0 +1,9 @@
+{
+  "site": "Superimmo",
+  "hosts": [
+    "www.superimmo.com"
+  ],
+  "rows": [
+    10
+  ]
+}

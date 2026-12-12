@@ -1,0 +1,11 @@
+{
+  "site": "Leboncoin",
+  "hosts": [
+    "www.leboncoin.fr"
+  ],
+  "rows": [
+    1,
+    70,
+    71
+  ]
+}

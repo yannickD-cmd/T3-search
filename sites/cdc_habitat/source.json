@@ -1,0 +1,10 @@
+{
+  "site": "CDC Habitat",
+  "hosts": [
+    "www.cdc-habitat.fr"
+  ],
+  "rows": [
+    45,
+    72
+  ]
+}

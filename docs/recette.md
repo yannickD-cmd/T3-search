@@ -1,0 +1,33 @@
+# Recette locale du 13 décembre 2026 · Europe/Paris
+
+Le kit historique du 11 décembre reste inchangé dans `collecte.py`, `pilote.json`, `sources-t3-59.csv` et `test.txt`. Dans un répertoire propre, la commande `python collecte.py --test` a extrait **145 liens**, puis zéro nouveau lien à la relecture. Bien’ici a renvoyé zéro lien HTTP, ce qui déclenche le diagnostic attendu. Chromium isolé a affiché 28 liens distincts sur la première page.
+
+## Essai de bout en bout
+
+`python run.py --pages 2 --limit 3 --sqlite --replay --out out/recette`
+
+Le test a lu 46 fiches en comptant les recouvrements, soit **42 publications distinctes, 6 pistes à vérifier et 0 nouvel événement à la relecture**. Aucune offre entièrement confirmée. Les six pistes se répartissent entre Fresnes (4), Orly (1) et Cachan (1). Les deux sens du trajet restent inconnus. Le rapport détaillé de ce test est local dans `out/recette/`. La veille courante écrit dans `out/veille/`.
+
+| Site | Mode | Pages principales lues | Observation |
+|---|---|---:|---|
+| in’li | HTTP | 2 | 48 liens. Prix CC vérifié avec stationnement. |
+| CDC Habitat | HTTP | 2 | 32 liens. La page suivante de la recherche locale de Thiais a renvoyé une page répétée ou générique. |
+| Bien’ici | Chromium | 2 | 52 liens. Quartier et chambres visibles sur les exemples. |
+| Orpi | HTTP | 2 | 30 liens. La recherche d’Orly indique zéro. |
+| Lamy | HTTP | 2 | 15 liens. |
+| Century 21 | HTTP | 2 | 40 liens. |
+| Crédit Agricole Immobilier | HTTP | 1 | 13 liens. Villejuif indique zéro. |
+| Citya | HTTP | 1 | 22 liens. |
+| Laforêt | HTTP | 1 | 17 liens. |
+| l’Adresse | HTTP | 1 | 40 liens. Résultats voisins hors secteur filtrés. |
+| Square Habitat | HTTP | 1 | Deux recherches vides explicites. Aucune fiche validée. |
+
+Le [journal par recherche](audit.csv) inclut les autres sites, les erreurs, les blocages et les liens vers les conditions repérées. Les 59 noms ont été inventoriés. L’audit d’accès HTTP ne valide ni les fiches ni les conditions d’usage de toutes les sources. Les pages sans pagination détectée n’ont pas été déclarées exhaustives. Les CGU de [Bien’ici](https://www.bienici.com/informations-legales), [Orpi](https://www.orpi.com/informations-legales/) et [in’li](https://www.inli.fr/cgu) font partie des documents consultés. Usage personnel uniquement. Revoir les conditions avant extension.
+
+## Vérifications manuelles
+
+- in’li, Fresnes, 57 m². 808 € hors charges, 263 € de provisions et 56 € de stationnement donnent 1 127 € CC. Le calcul ne rajoute pas les 56 € au total publié.
+- l’Adresse, Fresnes, 66,49 m². La fiche donne 1 123 € CC, 115 € de charges et deux chambres. Les 1 008 € de dépôt sont exclus.
+- CDC Habitat, L’Haÿ-les-Roses, 63 m². Les 1 521,52 € mensuels excluent le logement. Les annonces voisines de l’Essonne sont écartées indépendamment du prix.
+
+Les tests hors ligne vérifient les seuils, la localisation, les deux trajets, les doublons, les modifications de prix, le retrait explicite, les incidents et la reprise de publication. Le test Supabase a vérifié la lecture et l’écriture sur les quatre tables dans une transaction annulée. La persistance entre deux exécutions GitHub reste à valider.

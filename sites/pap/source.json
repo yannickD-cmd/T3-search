@@ -1,0 +1,11 @@
+{
+  "site": "PAP",
+  "hosts": [
+    "www.pap.fr"
+  ],
+  "rows": [
+    4,
+    66,
+    67
+  ]
+}

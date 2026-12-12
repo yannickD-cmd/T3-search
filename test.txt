@@ -1,0 +1,17 @@
+Lamy 6 liens, 6 nouveaux, ok
+Citya 22 liens, 22 nouveaux, ok
+Century 21 20 liens, 20 nouveaux, ok
+in’li 24 liens, 24 nouveaux, ok
+CDC Habitat 16 liens, 16 nouveaux, ok
+Laforêt 18 liens, 18 nouveaux, ok
+l’Adresse 40 liens, 40 nouveaux, ok
+Bien'ici 0 liens, 0 nouveaux, à vérifier (JS, page vide ou filtre)
+Lamy 6 liens, 0 nouveaux, ok
+Citya 22 liens, 0 nouveaux, ok
+Century 21 20 liens, 0 nouveaux, ok
+in’li 24 liens, 0 nouveaux, ok
+CDC Habitat 16 liens, 0 nouveaux, ok
+Laforêt 18 liens, 0 nouveaux, ok
+l’Adresse 40 liens, 0 nouveaux, ok
+Bien'ici 0 liens, 0 nouveaux, à vérifier (JS, page vide ou filtre)
+Relecture identique sans doublon

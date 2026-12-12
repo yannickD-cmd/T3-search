@@ -1,0 +1,9 @@
+{
+  "site": "LocService",
+  "hosts": [
+    "www.locservice.fr"
+  ],
+  "rows": [
+    16
+  ]
+}

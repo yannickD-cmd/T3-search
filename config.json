@@ -1,0 +1,32 @@
+{
+  "towns": {
+    "94150": "Rungis",
+    "94230": "Cachan",
+    "94240": "L’Haÿ-les-Roses",
+    "94260": "Fresnes",
+    "94310": "Orly",
+    "94320": "Thiais",
+    "94550": "Chevilly-Larue",
+    "94800": "Villejuif"
+  },
+  "budget": 120000,
+  "school": "Geneviève de Gaulle-Anthonioz, L’Haÿ-les-Roses",
+  "timezone": "Europe/Paris",
+  "times": [
+    "08:00",
+    "16:30"
+  ],
+  "confirmed": false,
+  "minutes": 30,
+  "weights": {
+    "dossier": 25,
+    "quartier": 20,
+    "etat": 15,
+    "trajets": 15,
+    "surface_prix": 10,
+    "parking": 5,
+    "residence": 5,
+    "ligne14": 5
+  },
+  "minimum": 60
+}

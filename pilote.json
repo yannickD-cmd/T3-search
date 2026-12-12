@@ -1,0 +1,34 @@
+{
+  "Lamy": [
+    "https://www.lamy-immobilier.fr/louer/louer-un-bien/annonces-de-biens-a-louer/ile-de-france/val-de-marne-94",
+    "/annonces-de-biens-a-louer/[^?#]+/(?:appartement|maison)-"
+  ],
+  "Citya": [
+    "https://www.citya.com/annonces/location/appartement/val-de-marne-94",
+    "^/annonces/location/appartement/[^/]+/[^/]+/?$"
+  ],
+  "Century 21": [
+    "https://www.century21.fr/annonces/location-appartement/d-94_val_de_marne/",
+    "^/trouver_logement/detail/\\d+"
+  ],
+  "in’li": [
+    "https://www.inli.fr/locations/offres/d%3A94_d%3A94",
+    "^/location-appartement-[^/]+/[^/]+"
+  ],
+  "CDC Habitat": [
+    "https://www.cdc-habitat.fr/recherche/location/val-de-marne",
+    "^/annonces-immobilieres/location/[^/]+/[^/]+/[^/]+/\\d+"
+  ],
+  "Laforêt": [
+    "https://www.laforet.com/departement/location-appartement-val-de-marne/3-pieces",
+    "^/agence-immobiliere/[^/]+/louer/[^/]+/appartement-"
+  ],
+  "l’Adresse": [
+    "https://www.ladresse.com/recherche/location/appartement/thiais-94320",
+    "^/annonce/location/appartement/[^/]+/\\d+"
+  ],
+  "Bien'ici": [
+    "https://www.bienici.com/recherche/location/val-de-marne-94/3-pieces",
+    "^/annonce/location/"
+  ]
+}

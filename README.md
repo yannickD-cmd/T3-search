@@ -1,0 +1,51 @@
+# Veille T3 · Val-de-Marne
+
+Pilote du 13 décembre 2026. **10 sites avec des fiches lues, 1 avec un résultat vide explicite, 48 en attente**, sur 59. Le [bilan de recette](docs/recette.md) décrit les limites et le [détail par URL](docs/audit.csv) conserve les 82 recherches. Aucune candidature, notification externe ou planification active.
+
+## Installation
+
+Python 3.13 dans un environnement virtuel. À la racine du dépôt sous Windows PowerShell, exécuter les commandes suivantes.
+
+```powershell
+python -m venv .venv
+.venv/Scripts/Activate.ps1
+python -m pip install -r requirements.txt
+python -m playwright install chromium --only-shell
+```
+
+Sous Linux, utiliser `python3 -m venv .venv`, puis `source .venv/bin/activate`. Pour Chromium sur le runner, ajouter `--with-deps` à la commande d'installation. Le mode `--http-only` permet un essai sans navigateur. Bien’ici signale alors le besoin de JavaScript si aucun lien n’est visible.
+
+## Commandes
+
+| Usage | Commande |
+|---|---|
+| Tests hors ligne | `python -m unittest -v` |
+| Deux bailleurs, une page chacun, relecture identique | `python run.py --sites inli cdc_habitat --main-only --pages 1 --limit 3 --sqlite --replay --out out/pilote` |
+| Un site et ses recherches locales | `python run.py --sites orpi --sqlite --out out/orpi` |
+| Recette réelle avec Chromium | `python run.py --pages 2 --limit 3 --sqlite --replay --out out/recette` |
+| Veille de tous les adaptateurs intégrés | `python run.py` |
+| Audit des recherches d’un lot | `python audit.py --sites bienici orpi seloger` |
+| Audit d’accès du registre | `python audit.py` |
+
+Le pilote initial `python collecte.py --test` reste disponible. Lancer dans un répertoire vierge avec le chemin vers le script si nécessaire. Il écrit `t3.sqlite` et `nouveaux.json` et renvoie 2 si une source n’est pas exploitable. Il teste uniquement des liens.
+
+`run.py` écrit `rapport.md` et `rapport.json` dans `out/veille/` par défaut. Sans `DATABASE_URL`, l’historique se trouve dans `history.sqlite` du même dossier. Un dossier de recette différent garde une base distincte. Un second passage ne signale que les changements, même si le premier rapport a été remplacé. Pour conserver un premier rapport, archiver ses deux fichiers avant une autre collecte. La relecture intégrée réutilise les objets en mémoire et conserve le premier rapport.
+
+## Organisation
+
+- Chaque dossier `sites/<nom>/` associe dans `source.json` le nom, les hôtes autorisés et les lignes du CSV, numérotées à partir de 1. `url_pilote` est prioritaire si renseignée. Les branches et les recherches locales restent distinctes.
+- Pour ajouter un adaptateur, créer `scraper.py` dans ce dossier avec `NAME`, `PATTERN`, `detail(soup, url)` et éventuellement `EMPTY` ou `BROWSER`. Voir [Orpi](sites/orpi/scraper.py) et [Bien’ici](sites/bienici/scraper.py). Ajouter son nom aux choix du workflow, un test et une ligne de recette. Les sites sans adaptateur ne produisent aucune alerte.
+- Trois sites simultanés maximum, une requête à la fois par site, intervalle minimal 1,2 s, une reprise transitoire, arrêt sur contrôle d’accès. Les requêtes HTTP consultent robots.txt. Les recherches sont plafonnées à deux pages et huit fiches par URL par défaut. Les paramètres `--pages` et `--limit` changent ces plafonds. Une page avec liens ne garantit pas une couverture complète.
+- `config.json` définit le budget en centimes, les communes, l’école, les horaires locaux provisoires et la pondération. La grille est partiellement alimentée. Une donnée absente reste à vérifier. Les observations sont des mentions de l’annonce. Aucun trajet routier, examen visuel, contrôle externe de quartier ou rapprochement avec un dossier privé n’est encore automatisé.
+- `veille/history.py` conserve publications, versions, passages et événements. Référence partagée identifiable ou adresse, étage, surface, pièces et photo concordants permettent un rapprochement. Les cas moins sûrs restent séparés. Une disparition de la recherche ne désactive aucune fiche. Un retrait explicite ou HTTP 410 désactive uniquement la publication concernée, si elle est revisitée.
+
+## Supabase et GitHub Actions
+
+La migration [veille_t3](supabase/migrations/20261212230714_veille_t3.sql) a été appliquée au projet désigné. Pour une base Supabase vierge, l’exécuter une fois dans une transaction avec le SQL Editor ou les migrations Supabase. Le schéma privé utilise RLS sans accès client. Utiliser une connexion PostgreSQL propriétaire du schéma ou un rôle dédié disposant des droits et politiques appropriés. Les tables SQLite se créent automatiquement.
+
+Dans [les secrets Actions](https://github.com/yannickD-cmd/T3-search/settings/secrets/actions), enregistrer comme `DATABASE_URL` l’URI PostgreSQL du **Session pooler** trouvée sous Connect dans Supabase, avec le mot de passe encodé pour une URL. Voir le [guide des connexions](https://supabase.com/docs/guides/database/connecting-to-postgres). Ne jamais mettre cette valeur dans le code, les entrées manuelles ou les logs.
+
+1. Lancer **Actions → Veille T3 → Run workflow** deux fois avec les mêmes paramètres. Vérifier la mention Supabase, les nombres de fiches et les événements. Sans secret, le test manuel utilise une base SQLite éphémère. Le workflow Tests vérifie aussi la migration et deux connexions à PostgreSQL 17 jetable.
+2. Le résumé affiche le rapport et les artefacts conservent les deux sorties sept jours. **Sur un dépôt public, considérer le résumé et les artefacts comme publics**. Ne jamais y intégrer les données du dossier. Les annonces sont issues des fiches publiques.
+3. En cas d’échec avant publication, relancer avec la même base. Les événements sans date de publication sont repris. En cas d’échec après transfert mais avant acquittement, le rapport peut réapparaître. La colonne `notified` reste vide. Un échec total retourne 2 et les diagnostics disponibles sont conservés.
+4. Après validation, décommenter les trois lignes de planification de [veille.yml](.github/workflows/veille.yml). La cible est 07 h Europe/Paris, soit 06 h UTC en hiver et 05 h UTC en été. Les lancements sont sérialisés. Un passage planifié échoue sans secret. Voir la [syntaxe de planification GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onschedule).

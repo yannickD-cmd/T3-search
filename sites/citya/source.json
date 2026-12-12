@@ -1,0 +1,9 @@
+{
+  "site": "Citya",
+  "hosts": [
+    "www.citya.com"
+  ],
+  "rows": [
+    20
+  ]
+}

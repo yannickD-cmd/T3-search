@@ -1,0 +1,9 @@
+{
+  "site": "Figaro Immobilier",
+  "hosts": [
+    "immobilier.lefigaro.fr"
+  ],
+  "rows": [
+    6
+  ]
+}

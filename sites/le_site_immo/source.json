@@ -1,0 +1,10 @@
+{
+  "site": "Le Site Immo",
+  "hosts": [
+    "www.lesiteimmo.com"
+  ],
+  "rows": [
+    8,
+    77
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "site": "iad",
+  "hosts": [
+    "www.iadfrance.fr"
+  ],
+  "rows": [
+    34
+  ]
+}
