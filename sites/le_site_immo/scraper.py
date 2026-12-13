@@ -1,3 +1,4 @@
+from urllib.parse import unquote
 from veille.extract import text, parse, match
 
 NAME = "Le Site Immo"
@@ -6,12 +7,18 @@ PATTERN = r"^/louer/appartement-[^/]+/[^/]+/\d+$"
 
 def detail(soup, url):
     body = text(soup.body)
-    intro = body.split(text(soup.h1), 1)[-1][:95]
-    data = parse(soup, url, location=intro, price=r'@ / mois charges comprises')
+    description = body.split(text(soup.h1), 1)[-1].split('Découvrez l’agence')[0]
+    data = parse(soup, url, location=description[:95], body=description, price=r'@ / mois charges comprises')
     ref = match(r'Réf\.\s*(\d+)\s+APPARTEMENT', body)
     # Référence de l'agence Century 21 Thiais aussi publiée par ParuVendu.
     if ref and 'C2 Century 21 Thiais' in body and 'century21.' in body.lower():
         data['shared_ref'] = 'century21:202_761_' + ref
+    affiliate = soup.select_one('a[href^="https://locservice.fr/affiliations/"]')
+    if affiliate:
+        original = match(r'[?&]url=val-de-marne-94/location-appartement-[^/]+/((?:p-cf-)?\d+)(?:&|$)',
+                         unquote(affiliate['href']))
+        if original:
+            data['shared_ref'] = 'locservice:' + original
     data['published_date'] = match(r'Annonce publiée le (\d+ \w+ \d{4})', body)
     if not data['availability'] and data['published_date']:
         data['availability'] = 'Disponibilité à confirmer · annonce du ' + data['published_date']

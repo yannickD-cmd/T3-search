@@ -1,5 +1,45 @@
 # Recette locale du 13 décembre 2026 · Europe/Paris
 
+## Extension aux 37 sources restantes
+
+Les **59 sites** ont un dossier et une entrée dans le menu du workflow. Chaque ligne du [bilan par recherche](couverture.csv) indique l’URL d’origine, la page ciblée, le mode demandé, la date du contrôle, le nombre de pages, de liens et de lectures, les limites et les incidents. Le champ `limite` vaut 1 quand il reste des pages ou des fiches à traiter. Un blocage peut interrompre le test avant le démarrage de Chromium. Le [premier audit HTTP](audit.csv) est conservé pour comparaison.
+
+| Résultat des essais | Sur les 37 ajouts | Sur les 59 sites |
+|---|---:|---:|
+| Au moins une fiche lue | 10 | 29 |
+| Recherche explicitement vide | 2 | 3 |
+| Accès HTTP ou règles robots bloquant la collecte | 15 | 15 |
+| Conditions du site imposant un contrôle manuel | 3 | 3 |
+| Compte ou authentification requis | 2 | 2 |
+| Recherche en erreur ou sans lien exploitable | 5 | 6 |
+| Fiche déjà louée | 0 | 1 |
+
+Les deux premiers lots ont produit 31 lectures de fiches, recouvrements compris, sans piste retenue ni doublon à la relecture. Les dix sources concernées sont Immobilier.notaires.fr, LocService, Sergic, Manda, Century 21 L’Immobilière RN 20, Nestenn, Studapart, Erilia, Polylogis Immo et LogiRep. La recherche T3 chez Polylogis Immo et LogiRep utilise deux tris du même catalogue national. La référence commune permet de regrouper les publications. Une fiche lue peut concerner un autre département ou dépasser 1 300 €.
+
+Arthurimmo.com a affiché zéro annonce dans chacune des huit villes et Montoit Immobilier a indiqué une liste vide à Thiais. Ces constats portent uniquement sur les pages consultées. Les contrôles de Leboncoin et SeLoger ont rencontré des restrictions. AL’in et LOC’annonces requièrent un accès personnel. L’extraction automatique est désactivée pour [FNAIM](https://www.fnaim.fr/4-mentions-legales.htm), [Oqoro](https://www.oqoro.com/pages/cgu) et [Bienvéo](https://www.bienveo.fr/article/cgu). Les liens publics restent accessibles dans Mon T3.
+
+Les cinq autres contrôles incomplets concernent Superimmo (HTTP 503), Immobilière 3F (formulaire en erreur), Seqens et ICF Habitat (pages de demande sans fiches), et Valophis / Expansiel (redirection hors site). Les règles de lecture des portails bloqués ou vides restent à valider sur une fiche réelle. Une source en erreur ne permet pas de conclure à l’absence d’offres.
+
+### Vérification des pistes
+
+Polylogis Immo et LogiRep ont répondu HTTP 410 pendant l’essai élargi. Le contrôle suivant a lu quatre fiches sur chacun. Chez Erilia, les quatre premières pages ont permis de lire des annonces, puis la page suivante n’a pas donné de lien exploitable. Les fiches déjà lues sont conservées.
+
+L’essai élargi a produit 196 lectures et les 17 recherches LocService et Nestenn ont produit 271 lectures, en comptant les recouvrements et les réutilisations du cache. Les deux essais ont dégagé huit pistes distinctes. Sur les huit fiches ouvertes dans Chromium, **cinq indiquaient déjà « Loué » ou « Occupé »**, dont les deux de Thiais. L’adaptateur détecte désormais ces mentions. L’offre de Rungis est aussi sur Le Site Immo, dont le lien de candidature reprend la référence LocService 2514602. Les deux liens sont regroupés.
+
+Deux pistes supplémentaires ont été publiées dans Supabase après vérification, portant le total à **18 logements distincts**. [Villejuif](https://www.locservice.fr/val-de-marne-94/location-appartement-villejuif/p-cf-115929993592) affiche 66 m² et 1 199,72 € CC dans la description, avec un montant arrondi à 1 199 € dans l’en-tête et aucune photo exploitable. [Orly](https://www.locservice.fr/val-de-marne-94/location-appartement-orly/p-cf-116189853657) affiche 67 m² pour 1 209 € CC, avec 989 € de base, 100 € de stationnement et 120 € de charges. Les deux fiches mentionnent deux chambres. Les trajets, les disponibilités réelles et l’admissibilité restent à confirmer. Ce contrôle ciblé a utilisé le stockage durable sans relancer toute la collecte de production.
+
+Pour rejouer les contrôles avec Chromium et des bases SQLite indépendantes, exécuter les commandes suivantes. Le premier échantillon précédait l’ajout des recherches communales chez LocService et Nestenn et la correction de la rubrique de location de Seqens. Les volumes peuvent varier.
+
+```sh
+python run.py --sites immobilier_notaires_fr locservice gens_de_confiance sergic imodirect manda century_21_limmobiliere_rn_20 nestenn arthurimmo_com montoit_immobilier studapart erilia --pages 2 --limit 3 --sqlite --replay --out out/lot37a
+python run.py --sites leboncoin seloger logic_immo figaro_immobilier a_vendre_a_louer superimmo meilleurs_agents ouestfrance_immo fnaim oqoro petra_immobilier valma_immobilier action_logement_intermediaire_et_prive immobiliere_3f seqens valophis_expansiel icf_habitat batigere vilogia bienveo acces_logement alin locannonces polylogis_immo logirep --pages 2 --limit 3 --sqlite --replay --out out/lot37b
+python run.py --sites locservice nestenn --pages 2 --limit 6 --sqlite --replay --out out/villes37
+python run.py --sites locservice sergic manda century_21_limmobiliere_rn_20 nestenn studapart erilia polylogis_immo logirep --pages 5 --limit 40 --sqlite --replay --out out/lot37large
+python run.py --sites locservice polylogis_immo logirep --pages 2 --limit 6 --sqlite --replay --out out/confirme37
+```
+
+Le dernier passage sur LocService, Polylogis Immo et LogiRep a donné 219 lectures pour 56 publications distinctes, les trois pistes LocService vérifiées et zéro nouvel événement à la relecture. Le bilan de 107 recherches reprend le contrôle le plus récent de chaque entrée du registre. Les chiffres ci-dessous décrivent les étapes antérieures du pilote. Les passages GitHub avec Supabase en fin de page portaient sur les 22 premiers sites.
+
 ## Contrôle du mode automatique Chromium
 
 ```sh

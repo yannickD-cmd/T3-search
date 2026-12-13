@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin
 from veille.registry import entries, SOURCES
+from veille.collect import SITES
 from veille.http import Client, Incident, clean, local
 
 
@@ -21,6 +22,9 @@ def inspect(group):
         try:
             if blocked:
                 raise blocked
+            site = SITES.get(row['site'])
+            if getattr(site, 'ACCESS', None):
+                raise Incident(*site.ACCESS)
             if row['statut'] == 'compte_requis':
                 raise Incident('compte_requis', 'Registre')
             final, soup = client.get(url)

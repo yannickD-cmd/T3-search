@@ -1,6 +1,6 @@
 # Veille T3 · Val-de-Marne
 
-Pilote du 13 décembre 2026. **22 adaptateurs sur 59 sites**. Les 37 autres sites restent dans l’inventaire. Le [bilan de recette](docs/recette.md) décrit les limites et le [détail par URL](docs/audit.csv) conserve les 82 recherches. Aucune candidature, notification externe ou planification active.
+**59 sources sélectionnables** dans [GitHub Actions](.github/workflows/veille.yml). Les essais locaux du 13 décembre 2026 ont lu des fiches sur **29 sites**. Trois autres ont affiché un résultat vide explicite. Pour les 27 restants, la disponibilité reste inconnue. Le [bilan de recette](docs/recette.md) et le [détail des contrôles](docs/couverture.csv) conservent les 82 entrées du registre, les recherches complémentaires et les incidents. Aucune candidature, notification externe ou planification active.
 
 ## [Consulter les annonces sur Mon T3](https://mon-t3-94.vercel.app)
 
@@ -13,6 +13,8 @@ La [migration du flux](supabase/migrations/20261213205805_t3_listing_feed.sql) s
 Vercel héberge uniquement `frontend/`. La fonction `/api/listings` utilise la variable de production `SUPABASE_PUBLISHABLE_KEY` du projet Supabase indiqué dans `frontend/api/listings.js`. Ne pas configurer de clé de service ou de mot de passe PostgreSQL sur Vercel. Le cache partagé dure une minute et peut servir une ancienne version pendant deux minutes supplémentaires. Les nouvelles collectes ne nécessitent aucun déploiement.
 
 Pour tester l’interface hors ligne après installation de Chromium, lancer `python -m tests.frontend_smoke`. Pour publier une nouvelle version du code depuis la racine du dépôt avec le compte Vercel autorisé, lancer `npx vercel link --cwd frontend --project mon-t3-94 --scope yannick-fe33` une fois, puis `npx vercel deploy --cwd frontend --prod --scope yannick-fe33`. Le déploiement du code reste manuel.
+
+Le bouton **Voir les 59 sources** ouvre les recherches par site et les motifs des éventuels blocages. Ce bilan daté est généré à partir des rapports locaux. Pour le mettre à jour à partir d’un passage complet, lancer `python -m veille.coverage out/veille/rapport.json`, vérifier les deux fichiers générés, puis redéployer le frontend. On peut aussi passer plusieurs rapports de lots en arguments. Le script garde le dernier contrôle de chaque entrée et refuse un inventaire incomplet.
 
 ## Installation
 
@@ -57,7 +59,7 @@ Le rapport indique les recherches partielles, les liens repérés et le nombre d
 
 ## Organisation
 
-- Chaque dossier `sites/<nom>/` associe dans `source.json` le nom, les hôtes autorisés et les lignes du CSV, numérotées à partir de 1. `url_pilote` est prioritaire si renseignée. Les branches et les recherches locales restent distinctes.
+- Chaque dossier `sites/<nom>/` associe dans `source.json` le nom, les hôtes autorisés et les lignes du CSV, numérotées à partir de 1. `url_pilote` est prioritaire si renseignée. La liste `SEARCHES` d’un adaptateur peut préciser les pages utiles pour la recherche principale. Les branches et les recherches locales du CSV restent distinctes. Les sites avec une règle `ACCESS` sont signalés sans requête réseau.
 - Pour ajouter un adaptateur, créer `scraper.py` dans ce dossier avec `NAME`, `PATTERN`, `detail(soup, url)` et éventuellement `EMPTY` ou `BROWSER`. Voir [Orpi](sites/orpi/scraper.py) et [Bien’ici](sites/bienici/scraper.py). Ajouter son nom aux choix du workflow, un test et une ligne de recette. Les sites sans adaptateur ne produisent aucune alerte.
 - Trois sites simultanés maximum, une navigation à la fois par site, intervalle minimal 1,2 s, une reprise HTTP transitoire, arrêt sur contrôle d’accès. Les requêtes consultent robots.txt. Les recherches sont plafonnées à cinq pages et quarante fiches par URL par défaut. Les paramètres `--pages` et `--limit` changent ces plafonds. Sur GitHub Actions, la collecte cesse d’engager de nouvelles lectures après 45 minutes pour laisser le temps de sauvegarder les résultats et le rapport.
 - `config.json` définit le budget en centimes, les communes, l’école, les horaires locaux provisoires et la pondération. La grille est partiellement alimentée. Une donnée absente reste à vérifier. Les observations sont des mentions de l’annonce. Aucun trajet routier, examen visuel, contrôle externe de quartier ou rapprochement avec un dossier privé n’est encore automatisé.

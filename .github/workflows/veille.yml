@@ -6,7 +6,7 @@ on:
         description: Site ou ensemble des adaptateurs
         type: choice
         default: tous
-        options: [tous, inli, cdc_habitat, orpi, bienici, citya, lamy, laforet, century21, ladresse, credit_agricole, square_habitat, pap, le_site_immo, paruvendu, entreparticuliers, oralia, guy_hoquet, century_21_aars_immo, iad, at_home_immo, lodgis, morningcroissant]
+        options: [tous, a_vendre_a_louer, acces_logement, action_logement_intermediaire_et_prive, alin, arthurimmo_com, at_home_immo, batigere, bienici, bienveo, cdc_habitat, century21, century_21_aars_immo, century_21_limmobiliere_rn_20, citya, credit_agricole, entreparticuliers, erilia, figaro_immobilier, fnaim, gens_de_confiance, guy_hoquet, iad, icf_habitat, immobilier_notaires_fr, immobiliere_3f, imodirect, inli, ladresse, laforet, lamy, le_site_immo, leboncoin, locannonces, locservice, lodgis, logic_immo, logirep, manda, meilleurs_agents, montoit_immobilier, morningcroissant, nestenn, oqoro, oralia, orpi, ouestfrance_immo, pap, paruvendu, petra_immobilier, polylogis_immo, seloger, seqens, sergic, square_habitat, studapart, superimmo, valma_immobilier, valophis_expansiel, vilogia]
       limit:
         description: Fiches par recherche
         type: number

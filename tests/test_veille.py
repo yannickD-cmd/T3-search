@@ -47,7 +47,7 @@ class Cases(unittest.TestCase):
         ids = [(r['site'], r['url_recherche']) for r in rows]
         self.assertEqual(hashlib.sha256(str(ids).encode()).hexdigest(),
                          '3eb4cdb59c3be37cbfc5bb93aa27b08879206a0768cce78990f6df88e2a60a42')
-        self.assertTrue(set(SITES) <= {s for s, _ in ids})
+        self.assertEqual(set(SITES), {s for s, _ in ids})
 
     def test_budget(self):
         for inputs, expected in [({}, YES), ({'cc': 120001}, YES), ({'cc': 130000}, YES),

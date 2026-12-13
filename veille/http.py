@@ -121,6 +121,8 @@ class Client:
             r = self.request(url)
             if r.is_redirect:
                 url = urljoin(url, r.headers['location'])
+                if re.search(r'/(?:oauth2|login|connexion|sign-in)(?:[/?]|$)', url, re.I):
+                    raise Incident('compte_requis', 'Redirection vers une authentification')
                 continue
             soup = BeautifulSoup(r.content.decode('utf-8', 'replace'), 'html.parser')
             check(r.status_code, url, soup)

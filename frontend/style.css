@@ -99,6 +99,14 @@ h3{font-size:17px;margin-bottom:8px}
 .panel label{display:flex;gap:12px;align-items:center;cursor:pointer;padding:11px 0}
 .panel input{accent-color:var(--green);width:18px;height:18px;flex-shrink:0;margin:0}
 .panel label:has(:checked){text-decoration:line-through;color:var(--muted)}
+#coverage{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.directory input[type=search]{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:8px 0 16px}
+.sourceRow{border-top:1px solid var(--line);padding:0 0 2px}
+.sourceRow summary{cursor:pointer;padding:13px 0;font-weight:600;line-height:1.55}
+.sourceRow small{display:inline-block;margin-left:10px;color:var(--muted);font-weight:500}
+.sourceRow .read{color:var(--green)}
+.sourceRow .guide{display:inline-flex;align-items:center;gap:4px;margin:0 18px 12px 0}
+.sourceRow .guide svg{width:15px;height:15px}
 .empty{grid-column:1/-1;text-align:center;padding:80px 18px;background:white;border:1px solid var(--line);border-radius:18px}
 .empty h2{margin:0 0 12px}
 .empty .cta{margin-top:20px}

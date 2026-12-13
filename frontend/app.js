@@ -212,6 +212,9 @@ function checklist() {
 function details(d, index=0, application=false) {
   const panel = el('div','panel',title([d.town,d.district].filter(Boolean).join(' · ')),price(d),specs(d))
   const features = [d.floor,d.parking && 'Parking '+d.parking,d.lease,d.available].filter(Boolean)
+  if (d.source === 'LocService' && d.published != null && d.cc != null && d.published !== d.cc) {
+    features.push('LocService affiche '+money(d.published)+' en tête de fiche et '+money(d.cc)+' CC dans la description. Montant à confirmer.')
+  }
   if (!d.rooms) features.push('Nombre de pièces à vérifier')
   if (new Set(d.offers.map(o=>o.area).filter(Boolean)).size>1) {
     features.push('Surfaces divergentes — '+d.offers.filter(o=>o.area).map(o=>formatSource(o.source)+' '+format.format(o.area)+' m²').join(', '))
@@ -316,6 +319,51 @@ async function load() {
 $('#town').onchange = $('#sort').onchange = render
 $('#all').onclick = () => switchTab(false)
 $('#saved').onclick = () => switchTab(true)
+const statusNames = {
+  vide_confirme: 'Recherche vide', acces_bloque: 'Accès bloqué',
+  manuel: 'Consultation manuelle', compte_requis: 'Compte requis',
+  indisponible: 'Indisponible', erreur: 'À vérifier', javascript_requis: 'Rendu incomplet'
+}
+async function directory() {
+  const panel = el('div','panel directory',title('Les 59 sources'))
+  const info = el('p','note','Chargement du bilan…')
+  panel.append(info)
+  show(panel)
+  try {
+    const response = await fetch('/sources.json',{signal:AbortSignal.timeout(12000)})
+    if (!response.ok) throw new Error()
+    const {date, sources} = await response.json()
+    const day = new Intl.DateTimeFormat('fr-FR',{dateStyle:'long'}).format(new Date(date + 'T12:00:00'))
+    const count = sources.filter(s => s.read > 0).length
+    info.textContent = `Bilan des essais locaux au ${day}. ${count} sites ont fourni des fiches, doublons et biens hors critères compris. Un accès bloqué ne dit rien sur les disponibilités.`
+    const input = el('input')
+    input.type = 'search'
+    input.placeholder = 'Rechercher un site'
+    input.setAttribute('aria-label',input.placeholder)
+    const normalize = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')
+    const rows = sources.map(s => {
+      const state = s.read ? `${s.read} fiche${s.read > 1 ? 's' : ''}${s.partial ? ' · partiel' : ''}` : statusNames[s.status] || 'À vérifier'
+      const row = el('details','sourceRow',el('summary','',s.name,el('small',s.read ? 'read' : '',state)))
+      if (s.reason) row.append(el('p','note',s.reason))
+      if (s.terms && valid(s.terms)) row.append(link('Conditions du site',s.terms,'guide'))
+      for (const search of s.searches) {
+        if (valid(search.url)) row.append(link(search.label,search.url,'guide'))
+      }
+      return row
+    })
+    const empty = el('p','note','Aucun site trouvé.')
+    empty.hidden = true
+    input.oninput = () => {
+      const q = normalize(input.value)
+      rows.forEach((row,i) => { row.hidden = !normalize(sources[i].name).includes(q) })
+      empty.hidden = rows.some(row => !row.hidden)
+    }
+    panel.append(input,empty,...rows)
+  } catch {
+    info.textContent = 'Bilan indisponible. Fermez puis rouvrez la liste pour réessayer.'
+  }
+}
+$('#coverage').onclick = directory
 $('#folder').onclick = checklist
 $('.close').onclick = () => modal.close()
 modal.onclick = e => { if (e.target===modal) modal.close() }

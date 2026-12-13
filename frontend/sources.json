@@ -1,0 +1,1023 @@
+{
+  "date": "2026-12-13",
+  "sources": [
+    {
+      "name": "Accès Logement",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "robots.txt HTTP 403",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.acceslogement.fr/annonce/location/appartement/val-de-marne-94-g458"
+        }
+      ]
+    },
+    {
+      "name": "Action Logement – intermédiaire et privé",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "HTTP 403 ou contrôle d’accès",
+      "partial": true,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://logement-actionlogement.fr/search"
+        }
+      ]
+    },
+    {
+      "name": "AL’in",
+      "status": "compte_requis",
+      "read": 0,
+      "terms": null,
+      "reason": "Compte et numéro de demande de logement social requis sur AL’in",
+      "partial": true,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://al-in.fr/"
+        }
+      ]
+    },
+    {
+      "name": "Arthurimmo.com",
+      "status": "vide_confirme",
+      "read": 0,
+      "terms": null,
+      "reason": "",
+      "partial": false,
+      "searches": [
+        {
+          "label": "Villejuif",
+          "url": "https://www.arthurimmo.com/immobilier/location/immo-villejuif-94/bien-appartement"
+        },
+        {
+          "label": "Thiais",
+          "url": "https://www.arthurimmo.com/immobilier/location/immo-thiais-94/bien-appartement"
+        },
+        {
+          "label": "Chevilly-Larue",
+          "url": "https://www.arthurimmo.com/immobilier/location/immo-chevilly-larue-94/bien-appartement"
+        },
+        {
+          "label": "L’Haÿ-les-Roses",
+          "url": "https://www.arthurimmo.com/immobilier/location/immo-l-hay-les-roses-94/bien-appartement"
+        },
+        {
+          "label": "Cachan",
+          "url": "https://www.arthurimmo.com/immobilier/location/immo-cachan-94/bien-appartement"
+        },
+        {
+          "label": "Orly",
+          "url": "https://www.arthurimmo.com/immobilier/location/immo-orly-94/bien-appartement"
+        },
+        {
+          "label": "Fresnes",
+          "url": "https://www.arthurimmo.com/immobilier/location/immo-fresnes-94/bien-appartement"
+        },
+        {
+          "label": "Rungis",
+          "url": "https://www.arthurimmo.com/immobilier/location/immo-rungis-94/bien-appartement"
+        }
+      ]
+    },
+    {
+      "name": "At Home Immo",
+      "status": "indisponible",
+      "read": 0,
+      "terms": null,
+      "reason": "Annonce explicitement louée",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Thiais",
+          "url": "https://at-home-immo.com/location-immobiliere-val-de-marne/"
+        }
+      ]
+    },
+    {
+      "name": "Batigère",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "robots.txt HTTP 403",
+      "partial": true,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://offres.batigere.fr/"
+        }
+      ]
+    },
+    {
+      "name": "Bien'ici",
+      "status": "fiches",
+      "read": 17,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.bienici.com/recherche/location/val-de-marne-94/3-pieces"
+        },
+        {
+          "label": "Orly",
+          "url": "https://www.bienici.com/recherche/location/orly-94310/3-pieces"
+        }
+      ]
+    },
+    {
+      "name": "Bienvéo",
+      "status": "manuel",
+      "read": 0,
+      "terms": "https://www.bienveo.fr/article/cgu",
+      "reason": "Extraction automatisée interdite par les conditions publiées",
+      "partial": true,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://www.bienveo.fr/"
+        }
+      ]
+    },
+    {
+      "name": "CDC Habitat",
+      "status": "fiches",
+      "read": 18,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.cdc-habitat.fr/recherche/location/val-de-marne"
+        },
+        {
+          "label": "Thiais",
+          "url": "https://www.cdc-habitat.fr/recherche/location/ile-de-france/val-de-marne/thiais-94320"
+        }
+      ]
+    },
+    {
+      "name": "Century 21",
+      "status": "fiches",
+      "read": 3,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.century21.fr/annonces/location-appartement/d-94_val_de_marne/"
+        }
+      ]
+    },
+    {
+      "name": "Century 21 AARS Immo",
+      "status": "fiches",
+      "read": 3,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Orly",
+          "url": "https://www.century21-aars-thiais.com/annonces/location-appartement/v-orly/"
+        }
+      ]
+    },
+    {
+      "name": "Century 21 L’Immobilière RN 20",
+      "status": "fiches",
+      "read": 6,
+      "terms": null,
+      "reason": "",
+      "partial": false,
+      "searches": [
+        {
+          "label": "L’Haÿ-les-Roses",
+          "url": "https://www.century21limmobilierern20-lhaylesroses.com/annonces/location/"
+        }
+      ]
+    },
+    {
+      "name": "Citya",
+      "status": "fiches",
+      "read": 3,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.citya.com/annonces/location/appartement/val-de-marne-94"
+        }
+      ]
+    },
+    {
+      "name": "Crédit Agricole Immobilier",
+      "status": "fiches",
+      "read": 5,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.ca-immobilier.fr/louer/location/appartement/94/Val-de-marne"
+        },
+        {
+          "label": "Chevilly-Larue",
+          "url": "https://www.ca-immobilier.fr/programmes/location/chevilly-la-rue/chevilly-larue"
+        },
+        {
+          "label": "Villejuif",
+          "url": "https://www.ca-immobilier.fr/louer/location/appartement/94076/Villejuif"
+        },
+        {
+          "label": "Thiais",
+          "url": "https://www.ca-immobilier.fr/louer/location/appartement/94073/Thiais"
+        }
+      ]
+    },
+    {
+      "name": "Entreparticuliers",
+      "status": "fiches",
+      "read": 3,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.entreparticuliers.com/annonces-immobilieres/location/appartement/val-de-marne-94"
+        }
+      ]
+    },
+    {
+      "name": "Erilia",
+      "status": "fiches",
+      "read": 27,
+      "terms": null,
+      "reason": "Aucun lien extrait, résultat à vérifier",
+      "partial": true,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://www.erilia.fr/louer/recherche"
+        }
+      ]
+    },
+    {
+      "name": "Figaro Immobilier",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "robots.txt HTTP 403",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://immobilier.lefigaro.fr/annonces/immobilier-location-bien-val%2Bde%2Bmarne.html"
+        }
+      ]
+    },
+    {
+      "name": "FNAIM",
+      "status": "manuel",
+      "read": 0,
+      "terms": "https://www.fnaim.fr/4-mentions-legales.htm",
+      "reason": "Extraction automatisée interdite par les conditions publiées",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.fnaim.fr/liste-annonces-immobilieres/18-location-appartement-val-de-marne-94.htm"
+        }
+      ]
+    },
+    {
+      "name": "Gens de Confiance",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "HTTP 403 ou contrôle d’accès",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Secteur de L’Haÿ-les-Roses",
+          "url": "https://gensdeconfiance.com/fr/ui/results?category=realestate__rent&lat=48.791000&lon=2.320000&radius=5&types=offering"
+        }
+      ]
+    },
+    {
+      "name": "Guy Hoquet",
+      "status": "fiches",
+      "read": 3,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Thiais",
+          "url": "https://www.guy-hoquet.com/location-immobiliere/appartements-3-pieces-t3-thiais-94320"
+        }
+      ]
+    },
+    {
+      "name": "iad",
+      "status": "fiches",
+      "read": 3,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Villejuif",
+          "url": "https://www.iadfrance.fr/annonces/villejuif-94800/location/appartement"
+        }
+      ]
+    },
+    {
+      "name": "ICF Habitat",
+      "status": "erreur",
+      "read": 0,
+      "terms": null,
+      "reason": "Page d’orientation ICF Habitat sans fiche de location individuelle",
+      "partial": true,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://www.icfhabitat.fr/groupe/vous-recherchez-un-logement"
+        }
+      ]
+    },
+    {
+      "name": "Immobilier.notaires.fr",
+      "status": "fiches",
+      "read": 1,
+      "terms": null,
+      "reason": "",
+      "partial": false,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.immobilier.notaires.fr/fr/annonces-immobilieres-liste?departement=94&page=1&parPage=12&typeTransaction=LOCATION"
+        }
+      ]
+    },
+    {
+      "name": "Immobilière 3F",
+      "status": "erreur",
+      "read": 0,
+      "terms": null,
+      "reason": "Formulaire 3F sans fiche publique exploitable",
+      "partial": true,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://xnet.groupe3f.fr/annonces/logements-a-louer.php?back=1"
+        }
+      ]
+    },
+    {
+      "name": "Imodirect",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "HTTP 403 ou contrôle d’accès",
+      "partial": true,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://annonces.imodirect.com/annonces"
+        }
+      ]
+    },
+    {
+      "name": "in’li",
+      "status": "fiches",
+      "read": 13,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.inli.fr/locations/offres/d%3A94_d%3A94"
+        },
+        {
+          "label": "Villejuif",
+          "url": "https://www.inli.fr/locations/offres/villejuif-94800_v%3A94800"
+        }
+      ]
+    },
+    {
+      "name": "Laforêt",
+      "status": "fiches",
+      "read": 9,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.laforet.com/departement/location-appartement-val-de-marne/3-pieces"
+        },
+        {
+          "label": "Thiais",
+          "url": "https://www.laforet.com/ville/location-appartement-thiais-94320"
+        },
+        {
+          "label": "Villejuif",
+          "url": "https://www.laforet.com/ville/location-appartement-villejuif-94800"
+        }
+      ]
+    },
+    {
+      "name": "Lamy",
+      "status": "fiches",
+      "read": 3,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://www.lamy-immobilier.fr/louer/louer-un-bien/annonces-de-biens-a-louer/ile-de-france/val-de-marne-94"
+        }
+      ]
+    },
+    {
+      "name": "Le Site Immo",
+      "status": "fiches",
+      "read": 6,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Villejuif",
+          "url": "https://www.lesiteimmo.com/louer/appartement-3pieces/villejuif-94800"
+        },
+        {
+          "label": "Chevilly-Larue",
+          "url": "https://www.lesiteimmo.com/louer/appartement-3pieces/chevilly-larue-94550"
+        }
+      ]
+    },
+    {
+      "name": "Leboncoin",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "HTTP 403 ou contrôle d’accès · Collecte suspendue après blocage du site",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.leboncoin.fr/cl/locations/dp_val-de-marne/real_estate_type%3A2%2Brooms%3A3-3"
+        },
+        {
+          "label": "Chevilly-Larue",
+          "url": "https://www.leboncoin.fr/cl/locations/cp_chevilly-larue_94550/real_estate_type%3A2"
+        },
+        {
+          "label": "Orly",
+          "url": "https://www.leboncoin.fr/cl/locations/cp_orly"
+        }
+      ]
+    },
+    {
+      "name": "LocService",
+      "status": "fiches",
+      "read": 211,
+      "terms": null,
+      "reason": "Lecture partielle — LocService indique Loué ou Occupé",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.locservice.fr/val-de-marne-94/location-appartement-particulier.html"
+        },
+        {
+          "label": "Rungis",
+          "url": "https://www.locservice.fr/val-de-marne-94/location-appartement-rungis.html"
+        },
+        {
+          "label": "Cachan",
+          "url": "https://www.locservice.fr/val-de-marne-94/location-appartement-cachan.html"
+        },
+        {
+          "label": "L’Haÿ-les-Roses",
+          "url": "https://www.locservice.fr/val-de-marne-94/location-appartement-l-hay-les-roses.html"
+        },
+        {
+          "label": "Fresnes",
+          "url": "https://www.locservice.fr/val-de-marne-94/location-appartement-fresnes.html"
+        },
+        {
+          "label": "Orly",
+          "url": "https://www.locservice.fr/val-de-marne-94/location-appartement-orly.html"
+        },
+        {
+          "label": "Thiais",
+          "url": "https://www.locservice.fr/val-de-marne-94/location-appartement-thiais.html"
+        },
+        {
+          "label": "Chevilly-Larue",
+          "url": "https://www.locservice.fr/val-de-marne-94/location-appartement-chevilly-larue.html"
+        },
+        {
+          "label": "Villejuif",
+          "url": "https://www.locservice.fr/val-de-marne-94/location-appartement-villejuif.html"
+        }
+      ]
+    },
+    {
+      "name": "LOC’annonces",
+      "status": "compte_requis",
+      "read": 0,
+      "terms": null,
+      "reason": "Redirection vers une authentification",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Île-de-France",
+          "url": "https://teleservices.paris.fr/locannonces/"
+        }
+      ]
+    },
+    {
+      "name": "Lodgis",
+      "status": "fiches",
+      "read": 3,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.lodgis.com/fr/paris%2Clocation-meublee/location-meuble-3-pieces-paris-val-de-marne_16299.cat.html"
+        }
+      ]
+    },
+    {
+      "name": "Logic-Immo",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "HTTP 403 ou contrôle d’accès · Collecte suspendue après blocage du site",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Villejuif",
+          "url": "https://www.logic-immo.com/recherche-immo/location/appartement/piece-3/ile-de-france/villejuif-94800/ad08fr36716"
+        },
+        {
+          "label": "L’Haÿ-les-Roses",
+          "url": "https://www.logic-immo.com/recherche-immo/location/appartement/piece-3/ile-de-france/l-hay-les-roses-94240/ad08fr36691"
+        }
+      ]
+    },
+    {
+      "name": "LogiRep",
+      "status": "fiches",
+      "read": 4,
+      "terms": null,
+      "reason": "Lecture partielle — Champs de fiche non reconnus",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Prix décroissant",
+          "url": "https://logirep.polylogis.immo/recherche?ss_trnsctntp=leasing&ts_tplg%5B3%5D=3&fts_lvngspcmn=45&fts_dmnprcmx=1300&srt=fts_field_ad_min_price~desc"
+        },
+        {
+          "label": "Prix croissant",
+          "url": "https://logirep.polylogis.immo/recherche?ss_trnsctntp=leasing&ts_tplg%5B3%5D=3&fts_lvngspcmn=45&fts_dmnprcmx=1300&srt=fts_field_ad_min_price~asc"
+        }
+      ]
+    },
+    {
+      "name": "l’Adresse",
+      "status": "erreur",
+      "read": 0,
+      "terms": null,
+      "reason": "Aucun lien extrait, résultat à vérifier",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Thiais",
+          "url": "https://www.ladresse.com/recherche/location/appartement/thiais-94320"
+        }
+      ]
+    },
+    {
+      "name": "Manda",
+      "status": "fiches",
+      "read": 20,
+      "terms": null,
+      "reason": "",
+      "partial": false,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://www.manda.fr/location-immobiliere"
+        }
+      ]
+    },
+    {
+      "name": "Meilleurs Agents",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "HTTP 403 ou contrôle d’accès",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.meilleursagents.com/annonces/location/val-de-marne-94/appartement/3-pieces/"
+        }
+      ]
+    },
+    {
+      "name": "Montoit Immobilier",
+      "status": "vide_confirme",
+      "read": 0,
+      "terms": null,
+      "reason": "",
+      "partial": false,
+      "searches": [
+        {
+          "label": "Thiais",
+          "url": "https://www.montoit-immobilier.fr/location/17-thiais/1"
+        }
+      ]
+    },
+    {
+      "name": "MorningCroissant",
+      "status": "fiches",
+      "read": 3,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Villejuif",
+          "url": "https://www.morningcroissant.fr/location/villejuif-gustave-roussy/appartement?page=1"
+        }
+      ]
+    },
+    {
+      "name": "Nestenn",
+      "status": "fiches",
+      "read": 54,
+      "terms": null,
+      "reason": "Lecture partielle — Champs de fiche non reconnus",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Rungis",
+          "url": "https://nestenn.com/location/appartement/rungis-94150"
+        },
+        {
+          "label": "Cachan",
+          "url": "https://nestenn.com/location/appartement/cachan-94230"
+        },
+        {
+          "label": "L’Haÿ-les-Roses",
+          "url": "https://nestenn.com/location/appartement/l-hay-les-roses-94240"
+        },
+        {
+          "label": "Fresnes",
+          "url": "https://nestenn.com/location/appartement/fresnes-94260"
+        },
+        {
+          "label": "Orly",
+          "url": "https://nestenn.com/location/appartement/orly-94310"
+        },
+        {
+          "label": "Thiais",
+          "url": "https://nestenn.com/location/appartement/thiais-94320"
+        },
+        {
+          "label": "Chevilly-Larue",
+          "url": "https://nestenn.com/location/appartement/chevilly-larue-94550"
+        },
+        {
+          "label": "Villejuif",
+          "url": "https://nestenn.com/location/appartement/villejuif-94800"
+        }
+      ]
+    },
+    {
+      "name": "Oqoro",
+      "status": "manuel",
+      "read": 0,
+      "terms": "https://www.oqoro.com/pages/cgu",
+      "reason": "Extraction automatisée interdite par les conditions publiées",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Villejuif",
+          "url": "https://www.oqoro.com/locations/villejuif-94800"
+        }
+      ]
+    },
+    {
+      "name": "Oralia",
+      "status": "fiches",
+      "read": 1,
+      "terms": null,
+      "reason": "",
+      "partial": false,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://oralia.fr/location/nos-biens-a-louer/ile-de-france/val-de-marne-94"
+        }
+      ]
+    },
+    {
+      "name": "Orpi",
+      "status": "fiches",
+      "read": 13,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.orpi.com/location-immobiliere-val-de-marne/louer-appartement/"
+        },
+        {
+          "label": "Chevilly-Larue",
+          "url": "https://www.orpi.com/location-immobiliere-chevilly-larue-centre-ville/louer-appartement/"
+        },
+        {
+          "label": "Orly",
+          "url": "https://www.orpi.com/location-immobiliere-orly-pierre-au-pretre/louer-appartement/"
+        }
+      ]
+    },
+    {
+      "name": "OuestFrance-Immo",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "HTTP 403 ou contrôle d’accès",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.ouestfrance-immo.com/immobilier/location/appartement-3-pieces/val-de-marne-94/"
+        }
+      ]
+    },
+    {
+      "name": "PAP",
+      "status": "fiches",
+      "read": 9,
+      "terms": null,
+      "reason": "Chemin exclu par robots.txt",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.pap.fr/annonce/locations-appartement-val-de-marne-94-g458-s716"
+        },
+        {
+          "label": "Villejuif",
+          "url": "https://www.pap.fr/annonce/locations-appartement-villejuif-94800-g43391"
+        },
+        {
+          "label": "Chevilly-Larue",
+          "url": "https://www.pap.fr/annonce/locations-chevilly-larue-94550-g43384"
+        }
+      ]
+    },
+    {
+      "name": "ParuVendu",
+      "status": "fiches",
+      "read": 3,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.paruvendu.fr/immobilier/recherche/location/appartement/val-de-marne-94/?nbpieces=3"
+        }
+      ]
+    },
+    {
+      "name": "Petra Immobilier",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "robots.txt HTTP 202",
+      "partial": true,
+      "searches": [
+        {
+          "label": "L’Haÿ-les-Roses / Chevilly-Larue",
+          "url": "https://www.petraimmobilier.com/annonces/transaction/location.html"
+        }
+      ]
+    },
+    {
+      "name": "Polylogis Immo",
+      "status": "fiches",
+      "read": 4,
+      "terms": null,
+      "reason": "Lecture partielle — Champs de fiche non reconnus",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Prix décroissant",
+          "url": "https://www.polylogis.immo/recherche?ss_trnsctntp=leasing&ts_tplg%5B3%5D=3&fts_lvngspcmn=45&fts_dmnprcmx=1300&srt=fts_field_ad_min_price~desc"
+        },
+        {
+          "label": "Prix croissant",
+          "url": "https://www.polylogis.immo/recherche?ss_trnsctntp=leasing&ts_tplg%5B3%5D=3&fts_lvngspcmn=45&fts_dmnprcmx=1300&srt=fts_field_ad_min_price~asc"
+        }
+      ]
+    },
+    {
+      "name": "SeLoger",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "HTTP 403 ou contrôle d’accès · Collecte suspendue après blocage du site",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.seloger.com/recherche/location/appartement/piece-3/ile-de-france/val-de-marne-94/ad06fr95"
+        },
+        {
+          "label": "Villejuif",
+          "url": "https://www.seloger.com/recherche/location/appartement/piece-3/ile-de-france/villejuif-94800/ad08fr36716"
+        },
+        {
+          "label": "L’Haÿ-les-Roses",
+          "url": "https://www.seloger.com/recherche/location/appartement/piece-3/ile-de-france/l-hay-les-roses-94240/ad08fr36691"
+        },
+        {
+          "label": "Chevilly-Larue",
+          "url": "https://www.seloger.com/recherche/location/appartement/piece-3/ile-de-france/chevilly-larue-94550/ad08fr36685"
+        },
+        {
+          "label": "Thiais",
+          "url": "https://www.seloger.com/recherche/location/appartement/piece-3/ile-de-france/thiais-94320/ad08fr36713"
+        },
+        {
+          "label": "Orly",
+          "url": "https://www.seloger.com/recherche/location/appartement/piece-3/ile-de-france/orly-94310/ad08fr36701"
+        },
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.seloger.com/recherche/location/appartement/particulier/piece-3/ile-de-france/val-de-marne-94/ad06fr95"
+        }
+      ]
+    },
+    {
+      "name": "Seqens",
+      "status": "erreur",
+      "read": 0,
+      "terms": null,
+      "reason": "Page de demande de logement social sans fiche individuelle",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Île-de-France",
+          "url": "https://www.seqens.fr/louer/je-souhaite-louer-un-logement-social/"
+        }
+      ]
+    },
+    {
+      "name": "Sergic",
+      "status": "fiches",
+      "read": 40,
+      "terms": null,
+      "reason": "",
+      "partial": true,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://www.sergic.com/rechercher-un-bien/"
+        }
+      ]
+    },
+    {
+      "name": "Square Habitat",
+      "status": "vide_confirme",
+      "read": 0,
+      "terms": null,
+      "reason": "",
+      "partial": false,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.squarehabitat.fr/annonces/location/bien/appartement/immobilier/ile-de-france/val-de-marne-94"
+        },
+        {
+          "label": "Villejuif",
+          "url": "https://www.squarehabitat.fr/annonces/location/bien/appartement/immobilier/ile-de-france/val-de-marne/villejuif-94800"
+        }
+      ]
+    },
+    {
+      "name": "Studapart",
+      "status": "fiches",
+      "read": 56,
+      "terms": null,
+      "reason": "Lecture partielle — Champs de fiche non reconnus",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Appartements",
+          "url": "https://www.studapart.com/fr/location-appartement-villejuif"
+        },
+        {
+          "label": "Entrée studios",
+          "url": "https://www.studapart.com/index.php/fr/location-studio-villejuif"
+        }
+      ]
+    },
+    {
+      "name": "Superimmo",
+      "status": "erreur",
+      "read": 0,
+      "terms": null,
+      "reason": "HTTP 503, reprise différée",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.superimmo.com/location/appartement/ile-de-france/val-de-marne/pieces-3-3"
+        }
+      ]
+    },
+    {
+      "name": "Valma Immobilier",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "robots.txt HTTP 202",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Villejuif",
+          "url": "https://www.valma-immobilier.fr/annonces/transaction/location.html"
+        }
+      ]
+    },
+    {
+      "name": "Valophis / Expansiel",
+      "status": "erreur",
+      "read": 0,
+      "terms": null,
+      "reason": "Redirection hors site",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Île-de-France",
+          "url": "https://expansiel-promotion-location.com/"
+        }
+      ]
+    },
+    {
+      "name": "Vilogia",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "HTTP 403 ou contrôle d’accès",
+      "partial": true,
+      "searches": [
+        {
+          "label": "France",
+          "url": "https://www.vilogia.fr/louer-logement"
+        }
+      ]
+    },
+    {
+      "name": "À Vendre À Louer",
+      "status": "acces_bloque",
+      "read": 0,
+      "terms": null,
+      "reason": "HTTP 403 ou contrôle d’accès",
+      "partial": true,
+      "searches": [
+        {
+          "label": "Thiais",
+          "url": "https://www.avendrealouer.fr/location/appartement/val-de-marne/thiais-94320/loc-4-94073"
+        }
+      ]
+    }
+  ]
+}

@@ -66,6 +66,19 @@ with sync_playwright() as playwright:
     assert page.locator('dialog img').get_attribute('src') == FIRST['photos'][1]
     page.keyboard.press('Escape')
     page.set_viewport_size(dict(width=320, height=700))
+    page.locator('#coverage').click()
+    page.locator('.sourceRow').first.wait_for()
+    assert page.locator('.sourceRow').count() == 59
+    assert page.locator('.sourceRow a').count() >= 82
+    page.locator('dialog input').fill('inli')
+    assert page.locator('.sourceRow:visible').count() == 1
+    page.locator('.sourceRow:visible summary').click()
+    assert page.locator('.sourceRow:visible a').first.get_attribute('href').startswith('https://')
+    page.locator('dialog input').fill('FNAIM')
+    page.locator('.sourceRow:visible summary').click()
+    assert 'Consultation manuelle' in page.locator('dialog').inner_text()
+    assert page.locator('#body').evaluate('n => n.scrollWidth <= n.clientWidth')
+    page.keyboard.press('Escape')
     cards.first.locator('.link').click()
     assert 'Attestation employeur' in page.locator('dialog').inner_text()
     assert page.locator('dialog .sources a').count() == 2
