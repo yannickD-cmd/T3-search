@@ -15,7 +15,13 @@ for expected in [1, 0]:
     store = Store(None, DSN)
     store.sql('set role t3_collector')
     assert not store.sql("select has_table_privilege(current_user, 'veille_t3.events', 'DELETE')").fetchone()[0]
-    store.record([(STATE, [DATA])])
+    store.record([(STATE, [dict(DATA, private_marker='omit_this', dossier={'internal':'omit_this'})])])
+    feed = store.sql('select listings from public.t3_listing_feed').fetchone()[0]
+    assert len(feed) == 1 and feed[0]['offers'][0]['url'] == DATA['url']
+    assert feed[0]['offers'][0]['rent'] == 120000 and 'omit_this' not in str(feed)
+    assert store.sql("select has_table_privilege('anon', 'public.t3_listing_feed', 'SELECT')").fetchone()[0]
+    assert not store.sql("select has_table_privilege('anon', 'public.t3_listing_feed', 'INSERT,UPDATE,DELETE')").fetchone()[0]
+    assert not store.sql("select has_schema_privilege('anon', 'veille_t3', 'USAGE')").fetchone()[0]
     events = store.pending()
     assert len(events) == expected
     store.acknowledge(events)

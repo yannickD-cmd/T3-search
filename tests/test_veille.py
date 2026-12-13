@@ -74,6 +74,14 @@ class Cases(unittest.TestCase):
         d = inli.detail(s, LINK)
         self.assertEqual((d['parking_cc'], d['charges'], d['beds'], assess(d)['total']), (6000, 21700, 2, 124700))
 
+    def test_inli_gallery(self):
+        body = '<title>Appartement (94240)</title><h1>Appartement 3 pièces de 61 m²</h1>'
+        body += '<img src="https://example.org/other">'
+        body += ''.join(f'<img class="advert-carousel-image" src="https://example.org/{i}">' for i in [1, 1, 2])
+        d = inli.detail(soup(body), LINK)
+        self.assertEqual(d['photo'], 'https://example.org/1')
+        self.assertEqual(d['photos'], ['https://example.org/1', 'https://example.org/2'])
+
     def test_cdc_price_and_location(self):
         s = soup('<title>Location appartement</title><h1>3 pièces - 1er étage - 62m²</h1>'
                  '1199,99 € 2 RUE DU TEST - THIAIS (94320) Ref : A-42 '

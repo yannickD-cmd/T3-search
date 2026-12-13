@@ -1,0 +1,76 @@
+"""Exercise the actual frontend in Chromium with local assets and synthetic data."""
+from pathlib import Path
+from urllib.parse import urlparse
+
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1] / 'frontend'
+URL = 'https://t3.test/'
+FIRST = dict(source='Agence', town='Thiais', rent=120000, url=URL+'offer',
+             seen='2026-12-13T10:00:00Z', photos=[URL+'icon.svg?1', URL+'icon.svg?2'],
+             conditions=dict(pieces='Attestation employeur', garant='Garantie à vérifier'))
+SECOND = dict(source='Autre', town='Orly', hc=83000, url=URL+'second', seen=FIRST['seen'])
+FEED = dict(updated_at=FIRST['seen'], listings=[
+    dict(id='1', offers=[FIRST, dict(FIRST, source='Bis', url=URL+'bis')]),
+    dict(id='2', offers=[SECOND]),
+    dict(id='3', offers=[dict(SECOND, url='javascript:alert(1)')]),
+])
+
+
+def respond(route):
+    url = urlparse(route.request.url)
+    if url.hostname != 't3.test':
+        return route.abort()
+    if url.path == '/api/listings':
+        return route.fulfill(json=FEED)
+    asset = ROOT / (url.path.lstrip('/') or 'index.html')
+    if asset.is_file() and asset.resolve().is_relative_to(ROOT):
+        return route.fulfill(path=asset)
+    return route.fulfill(status=404)
+
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch()
+    page = browser.new_page(locale='fr-FR')
+    page.set_default_timeout(5000)
+    page.route('**/*', respond)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(URL)
+    cards = page.locator('.card')
+    cards.first.wait_for()
+    assert cards.count() == 2
+    assert 'hors charges' in cards.last.inner_text()
+    assert 'Photo indisponible' in cards.last.inner_text()
+    cards.first.locator('.heart').click()
+    page.reload()
+    cards.first.wait_for()
+    page.locator('#saved').click()
+    assert cards.count() == 1
+    cards.first.locator('.open').click()
+    page.locator('dialog .next').click()
+    assert page.locator('dialog img').get_attribute('src') == FIRST['photos'][1]
+    page.keyboard.press('Escape')
+    page.set_viewport_size(dict(width=320, height=700))
+    cards.first.locator('.link').click()
+    assert 'Attestation employeur' in page.locator('dialog').inner_text()
+    assert page.locator('dialog .sources a').count() == 2
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('.close').click()
+    page.locator('#folder').click()
+    page.locator('dialog input').first.check()
+    page.keyboard.press('Escape')
+    page.locator('#folder').click()
+    assert page.locator('dialog input').first.is_checked()
+    page.keyboard.press('Escape')
+    page.route('**/api/listings', lambda route: route.fulfill(status=503), times=1)
+    page.reload()
+    page.get_by_text('Réessayer').click()
+    cards.first.wait_for()
+    FEED['listings'] = []
+    page.reload()
+    page.get_by_text('Aucune annonce pour le moment').wait_for()
+    assert not errors, errors
+    browser.close()
+    print('Frontend OK')

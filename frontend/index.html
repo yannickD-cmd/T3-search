@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfbf7">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Mon T3 — Locations dans le Val-de-Marne</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="preload" href="/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="/" aria-label="Mon T3, accueil"><img src="/icon.svg" width="36" height="36" alt="">Mon T3</a>
+      <nav aria-label="Annonces">
+        <button id="all" aria-pressed="true">Annonces</button>
+        <button id="saved" aria-pressed="false"><span data-icon="heart"></span>Favoris <span id="count">0</span></button>
+      </nav>
+      <button class="folder" id="folder"><span data-icon="folder"></span>Mon dossier</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1 id="heading">Appartements T3</h1>
+        <p class="meta"><span data-icon="pin"></span>Val-de-Marne <span class="dot">·</span> 1 200 € CC max. <span class="dot">·</span> <span id="result" aria-live="polite">Chargement…</span></p>
+      </div>
+      <div class="filters">
+        <label><span data-icon="map"></span><select id="town" aria-label="Filtrer par ville"><option value="">Toutes les villes</option></select><span data-icon="down"></span></label>
+        <label><span data-icon="sort"></span><select id="sort" aria-label="Trier les annonces"><option value="price">Prix croissant</option><option value="high">Prix décroissant</option><option value="size">Surface décroissante</option><option value="date">Plus récentes</option></select><span data-icon="down"></span></label>
+      </div>
+    </div>
+    <section class="grid" id="grid" aria-label="Logements" aria-busy="true"></section>
+    <noscript>Activez JavaScript pour consulter les annonces.</noscript>
+    <footer><span id="date"></span><span>Disponibilité et conditions à confirmer auprès du bailleur.</span></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <button class="circle close" aria-label="Fermer" autofocus><span data-icon="close"></span></button>
+    <div id="body"></div>
+  </dialog>
+</body>
+</html>

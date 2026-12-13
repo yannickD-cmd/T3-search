@@ -1,4 +1,6 @@
 .venv/
+.vercel/
+node_modules/
 AGENTS.md
 .scratch/
 .browsers/

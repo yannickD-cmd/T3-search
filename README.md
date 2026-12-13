@@ -2,6 +2,16 @@
 
 Pilote du 13 décembre 2026. **22 adaptateurs sur 59 sites**. Les 37 autres sites restent dans l’inventaire. Le [bilan de recette](docs/recette.md) décrit les limites et le [détail par URL](docs/audit.csv) conserve les 82 recherches. Aucune candidature, notification externe ou planification active.
 
+## [Consulter les annonces sur Mon T3](https://mon-t3-94.vercel.app)
+
+Les fiches publiques présentent les logements repérés, y compris les pistes à vérifier. Cliquez sur la photo pour parcourir la galerie et sur **Conditions & pièces** pour consulter les informations du bailleur et ouvrir les annonces d’origine. Les indications générales proviennent des guides [in’li](https://www.inli.fr/___aide-conseils) et [DossierFacile](https://aide.dossierfacile.logement.gouv.fr/fr/article/liste-des-documents-a-fournir-scnv25/). Les favoris et les cases de **Mon dossier** restent dans le navigateur. Aucun justificatif n’est envoyé.
+
+La [migration du flux](supabase/migrations/20261213205805_t3_listing_feed.sql) s’applique après les deux migrations de la veille. À chaque collecte PostgreSQL validée, elle actualise une ligne publique dans `public.t3_listing_feed`. Seuls les champs sélectionnés y figurent. Le rôle anonyme peut la lire. L’historique reste dans le schéma privé. Les photos proviennent des sites d’origine et peuvent expirer. La date de dernière observation figure sur chaque fiche.
+
+Vercel héberge uniquement `frontend/`. La fonction `/api/listings` utilise la variable de production `SUPABASE_PUBLISHABLE_KEY` du projet Supabase indiqué dans `frontend/api/listings.js`. Ne pas configurer de clé de service ou de mot de passe PostgreSQL sur Vercel. Le cache partagé dure une minute et peut servir une ancienne version pendant deux minutes supplémentaires. Les nouvelles collectes ne nécessitent aucun déploiement.
+
+Pour tester l’interface hors ligne après installation de Chromium, lancer `python -m tests.frontend_smoke`. Pour publier une nouvelle version du code depuis la racine du dépôt avec le compte Vercel autorisé, lancer `npx vercel link --cwd frontend --project mon-t3-94 --scope yannick-fe33` une fois, puis `npx vercel deploy --cwd frontend --prod --scope yannick-fe33`. Le déploiement du code reste manuel.
+
 ## Installation
 
 Python 3.13 dans un environnement virtuel. À la racine du dépôt sous Windows PowerShell, exécuter les commandes suivantes.
