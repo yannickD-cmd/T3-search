@@ -31,7 +31,10 @@ def links(site, soup, base, number):
                 url = url.split('?')[0]
             if len(text(a)) > len(found.get(url, '')) or url not in found:
                 found[url] = text(a)
-        elif re.search(rf'(?:[?&]page=|/page-){number + 1}(?:/|&|$)', url):
+        elif re.search(rf'(?:[?&](?:page|p)=|/page-){number + 1}(?:/|&|$)', url):
+            following = url
+        elif getattr(site, 'PAGE', '') and text(a) == str(number + 1) and re.search(
+                site.PAGE.format(page=number + 1), url):
             following = url
     return found, following
 

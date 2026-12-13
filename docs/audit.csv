@@ -1,18 +1,18 @@
 id,site,url,audit_utc,audit_http,conditions_reperees,mode,statut,pages,liens_fiche,lectures,incident
 1,Leboncoin,https://www.leboncoin.fr/cl/locations/dp_val-de-marne/real_estate_type%3A2%2Brooms%3A3-3,2026-12-12T23:03:33.647778+00:00,acces_bloque – HTTP 403 ou contrôle d’accès,,—,non_integre,0,0,0,Adaptateur à valider
 2,SeLoger,https://www.seloger.com/recherche/location/appartement/piece-3/ile-de-france/val-de-marne-94/ad06fr95,2026-12-12T23:03:33.648212+00:00,acces_bloque – HTTP 403 ou contrôle d’accès,,—,non_integre,0,0,0,Adaptateur à valider
-3,Bien'ici,https://www.bienici.com/recherche/location/val-de-marne-94/3-pieces,2026-12-12T23:03:33.648499+00:00,aucun lien local,,chromium,ok,2,52,3,
-4,PAP,https://www.pap.fr/annonce/locations-appartement-val-de-marne-94-g458-s716,2026-12-12T23:03:34.869217+00:00,HTML reçu,,—,non_integre,0,0,0,Adaptateur à valider
+3,Bien'ici,https://www.bienici.com/recherche/location/val-de-marne-94/3-pieces,2026-12-12T23:03:33.648499+00:00,aucun lien local,,chromium,ok,2,53,3,
+4,PAP,https://www.pap.fr/annonce/locations-appartement-val-de-marne-94-g458-s716,2026-12-12T23:03:34.869217+00:00,HTML reçu,,http,ok,2,19,3,
 5,Logic-Immo,https://www.logic-immo.com/recherche-immo/location/appartement/piece-3/ile-de-france/villejuif-94800/ad08fr36716,2026-12-12T23:03:34.887726+00:00,acces_bloque – HTTP 403 ou contrôle d’accès,,—,non_integre,0,0,0,Adaptateur à valider
 6,Figaro Immobilier,https://immobilier.lefigaro.fr/annonces/immobilier-location-bien-val%2Bde%2Bmarne.html,2026-12-12T23:03:36.098238+00:00,acces_bloque – robots.txt HTTP 403,,—,non_integre,0,0,0,Adaptateur à valider
 7,À Vendre À Louer,https://www.avendrealouer.fr/location/appartement/val-de-marne/thiais-94320/loc-4-94073,2026-12-12T23:03:36.133156+00:00,acces_bloque – HTTP 403 ou contrôle d’accès,,—,non_integre,0,0,0,Adaptateur à valider
-8,Le Site Immo,https://www.lesiteimmo.com/louer/appartement-3pieces/villejuif-94800,2026-12-12T23:03:36.396315+00:00,HTML reçu,https://www.lesiteimmo.com/cgu-politique-de-confidentialite-cookies,—,non_integre,0,0,0,Adaptateur à valider
-9,ParuVendu,https://www.paruvendu.fr/immobilier/recherche/location/appartement/val-de-marne-94/?nbpieces=3,2026-12-12T23:03:37.357916+00:00,HTML reçu,https://www.paruvendu.fr/pa/informations-legales,—,non_integre,0,0,0,Adaptateur à valider
+8,Le Site Immo,https://www.lesiteimmo.com/louer/appartement-3pieces/villejuif-94800,2026-12-12T23:03:36.396315+00:00,HTML reçu,https://www.lesiteimmo.com/cgu-politique-de-confidentialite-cookies,http,ok,1,25,3,
+9,ParuVendu,https://www.paruvendu.fr/immobilier/recherche/location/appartement/val-de-marne-94/?nbpieces=3,2026-12-12T23:03:37.357916+00:00,HTML reçu,https://www.paruvendu.fr/pa/informations-legales,http,ok,2,45,3,
 10,Superimmo,https://www.superimmo.com/location/appartement/ile-de-france/val-de-marne/pieces-3-3,2026-12-12T23:03:39.325423+00:00,HTML reçu,https://www.superimmo.com/mentions-legales,—,non_integre,0,0,0,Adaptateur à valider
 11,Meilleurs Agents,https://www.meilleursagents.com/annonces/location/val-de-marne-94/appartement/3-pieces/,2026-12-12T23:03:39.401471+00:00,acces_bloque – HTTP 403 ou contrôle d’accès,,—,non_integre,0,0,0,Adaptateur à valider
 12,OuestFrance-Immo,https://www.ouestfrance-immo.com/immobilier/location/appartement-3-pieces/val-de-marne-94/,2026-12-12T23:03:40.630715+00:00,acces_bloque – HTTP 403 ou contrôle d’accès,,—,non_integre,0,0,0,Adaptateur à valider
 13,FNAIM,https://www.fnaim.fr/liste-annonces-immobilieres/18-location-appartement-val-de-marne-94.htm,2026-12-12T23:03:40.684377+00:00,HTML reçu,https://www.fnaim.fr/4-mentions-legales.htm,—,non_integre,0,0,0,Adaptateur à valider
-14,Entreparticuliers,https://www.entreparticuliers.com/annonces-immobilieres/location/appartement/val-de-marne-94,2026-12-12T23:03:41.411929+00:00,HTML reçu,https://www.entreparticuliers.com/mentions-legales,—,non_integre,0,0,0,Adaptateur à valider
+14,Entreparticuliers,https://www.entreparticuliers.com/annonces-immobilieres/location/appartement/val-de-marne-94,2026-12-12T23:03:41.411929+00:00,HTML reçu,https://www.entreparticuliers.com/mentions-legales,http,ok,2,28,3,
 15,Immobilier.notaires.fr,https://www.immobilier.notaires.fr/fr/annonces-immobilieres-notaires?departement=94,2026-12-12T23:03:42.009028+00:00,HTML reçu,https://www.immobilier.notaires.fr/fr/mentions-legales,—,non_integre,0,0,0,Adaptateur à valider
 16,LocService,https://www.locservice.fr/val-de-marne-94/location-appartement-particulier.html,2026-12-12T23:03:42.384508+00:00,HTML reçu,https://www.locservice.fr/infos/cgu.pdf,—,non_integre,0,0,0,Adaptateur à valider
 17,Gens de Confiance,https://gensdeconfiance.com/fr/ui/results?category=realestate__rent&lat=48.791000&lon=2.320000&radius=5&types=offering,2026-12-12T23:03:43.111206+00:00,HTML reçu,,—,non_integre,0,0,0,Adaptateur à valider
@@ -20,27 +20,27 @@ id,site,url,audit_utc,audit_http,conditions_reperees,mode,statut,pages,liens_fic
 19,Square Habitat,https://www.squarehabitat.fr/annonces/location/bien/appartement/immobilier/ile-de-france/val-de-marne-94,2026-12-12T23:03:43.972357+00:00,HTML reçu,,http,vide_confirme,1,0,0,
 20,Citya,https://www.citya.com/annonces/location/appartement/val-de-marne-94,2026-12-12T23:03:45.302113+00:00,HTML reçu,https://www.citya.com/mentions-legales,http,ok,1,22,3,
 21,Lamy,https://www.lamy-immobilier.fr/louer/louer-un-bien/annonces-de-biens-a-louer/ile-de-france/val-de-marne-94,2026-12-12T23:03:46.739860+00:00,HTML reçu,https://www.lamy-immobilier.fr/mentions-legales,http,ok,2,15,3,
-22,Oralia,https://oralia.fr/location/nos-biens-a-louer/ile-de-france/val-de-marne-94,2026-12-12T23:03:46.862777+00:00,HTML reçu,https://oralia.fr/mentions-legales,—,non_integre,0,0,0,Adaptateur à valider
+22,Oralia,https://oralia.fr/location/nos-biens-a-louer/ile-de-france/val-de-marne-94,2026-12-12T23:03:46.862777+00:00,HTML reçu,https://oralia.fr/mentions-legales,http,ok,1,1,1,
 23,Sergic,https://www.sergic.com/rechercher-un-bien/,2026-12-12T23:03:48.029038+00:00,aucun lien local,,—,non_integre,0,0,0,Adaptateur à valider
 24,Imodirect,https://annonces.imodirect.com/annonces,2026-12-12T23:03:48.100321+00:00,"erreur – HTTP 503, reprise différée",,—,non_integre,0,0,0,Adaptateur à valider
 25,Manda,https://www.manda.fr/,2026-12-12T23:03:49.256909+00:00,HTML reçu,,—,non_integre,0,0,0,Adaptateur à valider
 26,Oqoro,https://www.oqoro.com/locations/villejuif-94800,2026-12-12T23:03:49.571583+00:00,HTML reçu,https://www.oqoro.com/pages/cgu,—,non_integre,0,0,0,Adaptateur à valider
 27,Laforêt,https://www.laforet.com/departement/location-appartement-val-de-marne/3-pieces,2026-12-12T23:03:49.583708+00:00,HTML reçu,https://www.laforet.com/mentions-legales,http,ok,1,17,3,
-28,Guy Hoquet,https://www.guy-hoquet.com/location-immobiliere/appartements-3-pieces-t3-thiais-94320,2026-12-12T23:03:50.648413+00:00,HTML reçu,https://www.guy-hoquet.com/mentions-legales,—,non_integre,0,0,0,Adaptateur à valider
+28,Guy Hoquet,https://www.guy-hoquet.com/location-immobiliere/appartements-3-pieces-t3-thiais-94320,2026-12-12T23:03:50.648413+00:00,HTML reçu,https://www.guy-hoquet.com/mentions-legales,http,ok,1,7,3,
 29,Orpi,https://www.orpi.com/location-immobiliere-val-de-marne/louer-appartement/,2026-12-12T23:03:51.141374+00:00,HTML reçu,,http,ok,2,30,3,
 30,Century 21,https://www.century21.fr/annonces/location-appartement/d-94_val_de_marne/,2026-12-12T23:03:53.302540+00:00,HTML reçu,,http,ok,2,40,3,
-31,Century 21 AARS Immo,https://www.century21-aars-thiais.com/annonces/location-appartement/v-orly/,2026-12-12T23:03:54.310903+00:00,HTML reçu,,—,non_integre,0,0,0,Adaptateur à valider
+31,Century 21 AARS Immo,https://www.century21-aars-thiais.com/annonces/location-appartement/v-orly/,2026-12-12T23:03:54.310903+00:00,HTML reçu,,http,ok,1,9,3,
 32,Century 21 L’Immobilière RN 20,https://www.century21limmobilierern20-lhaylesroses.com/,2026-12-12T23:03:54.908305+00:00,HTML reçu,,—,non_integre,0,0,0,Adaptateur à valider
-33,l’Adresse,https://www.ladresse.com/recherche/location/appartement/thiais-94320,2026-12-12T23:03:55.142537+00:00,HTML reçu,https://www.ladresse.com/mentions-legales,http,ok,1,40,3,
-34,iad,https://www.iadfrance.fr/annonces/villejuif-94800/location/appartement,2026-12-12T23:03:55.918786+00:00,HTML reçu,https://www.iadfrance.fr/mentions-legales,—,non_integre,0,0,0,Adaptateur à valider
+33,l’Adresse,https://www.ladresse.com/recherche/location/appartement/thiais-94320,2026-12-12T23:03:55.142537+00:00,HTML reçu,https://www.ladresse.com/mentions-legales,http,erreur,1,0,0,"Aucun lien extrait, résultat à vérifier"
+34,iad,https://www.iadfrance.fr/annonces/villejuif-94800/location/appartement,2026-12-12T23:03:55.918786+00:00,HTML reçu,https://www.iadfrance.fr/mentions-legales,http,ok,1,4,3,
 35,Nestenn,https://nestenn.com/location/appartement/thiais-94320,2026-12-12T23:03:56.163912+00:00,HTML reçu,https://nestenn.com/cgu,—,non_integre,0,0,0,Adaptateur à valider
 36,Arthurimmo.com,https://www.arthurimmo.com/immobilier/location/immo-vitry-sur-seine-94/bien-appartement,2026-12-12T23:03:57.033761+00:00,HTML reçu,,—,non_integre,0,0,0,Adaptateur à valider
 37,Petra Immobilier,https://www.petraimmobilier.com/annonces/transaction/location.html,2026-12-12T23:03:57.301351+00:00,acces_bloque – robots.txt HTTP 202,,—,non_integre,0,0,0,Adaptateur à valider
-38,At Home Immo,https://at-home-immo.com/location-immobiliere-val-de-marne/,2026-12-12T23:03:57.520867+00:00,HTML reçu,https://at-home-immo.com/mentions-legales/,—,non_integre,0,0,0,Adaptateur à valider
+38,At Home Immo,https://at-home-immo.com/location-immobiliere-val-de-marne/,2026-12-12T23:03:57.520867+00:00,HTML reçu,https://at-home-immo.com/mentions-legales/,http,indisponible,1,5,0,Annonce explicitement louée
 39,Montoit Immobilier,https://www.montoit-immobilier.fr/location/17-thiais/1,2026-12-12T23:03:57.709690+00:00,HTML reçu,https://www.montoit-immobilier.fr/mentions-legales,—,non_integre,0,0,0,Adaptateur à valider
 40,Valma Immobilier,https://www.valma-immobilier.fr/annonces/transaction/location.html,2026-12-12T23:03:58.929713+00:00,acces_bloque – robots.txt HTTP 202,,—,non_integre,0,0,0,Adaptateur à valider
-41,Lodgis,https://www.lodgis.com/fr/paris%2Clocation-meublee/location-meuble-3-pieces-paris-val-de-marne_16299.cat.html,2026-12-12T23:03:59.115360+00:00,HTML reçu,,—,non_integre,0,0,0,Adaptateur à valider
-42,MorningCroissant,https://www.morningcroissant.fr/location/villejuif-gustave-roussy/appartement?page=1,2026-12-12T23:03:59.163130+00:00,HTML reçu,https://www.morningcroissant.fr/page/mentions-legales,—,non_integre,0,0,0,Adaptateur à valider
+41,Lodgis,https://www.lodgis.com/fr/paris%2Clocation-meublee/location-meuble-3-pieces-paris-val-de-marne_16299.cat.html,2026-12-12T23:03:59.115360+00:00,HTML reçu,,http,ok,1,30,3,
+42,MorningCroissant,https://www.morningcroissant.fr/location/villejuif-gustave-roussy/appartement?page=1,2026-12-12T23:03:59.163130+00:00,HTML reçu,https://www.morningcroissant.fr/page/mentions-legales,http,ok,2,48,3,
 43,Studapart,https://www.studapart.com/index.php/fr/location-studio-villejuif,2026-12-12T23:04:00.298592+00:00,HTML reçu,https://www.studapart.com/fr/cgu,—,non_integre,0,0,0,Adaptateur à valider
 44,in’li,https://www.inli.fr/locations/offres/d%3A94_d%3A94,2026-12-12T23:04:00.965132+00:00,HTML reçu,https://www.inli.fr/cgu,http,ok,2,48,3,
 45,CDC Habitat,https://www.cdc-habitat.fr/recherche/location/val-de-marne,2026-12-12T23:04:01.225150+00:00,HTML reçu,https://www.cdc-habitat.fr/mentions-legales,http,ok,2,32,3,
@@ -64,8 +64,8 @@ id,site,url,audit_utc,audit_http,conditions_reperees,mode,statut,pages,liens_fic
 63,SeLoger,https://www.seloger.com/recherche/location/appartement/piece-3/ile-de-france/thiais-94320/ad08fr36713,2026-12-12T23:03:34.887643+00:00,acces_bloque – HTTP 403 ou contrôle d’accès,,—,non_integre,0,0,0,Adaptateur à valider
 64,SeLoger,https://www.seloger.com/recherche/location/appartement/piece-3/ile-de-france/orly-94310/ad08fr36701,2026-12-12T23:03:34.887646+00:00,acces_bloque – HTTP 403 ou contrôle d’accès,,—,non_integre,0,0,0,Adaptateur à valider
 65,SeLoger,https://www.seloger.com/recherche/location/appartement/particulier/piece-3/ile-de-france/val-de-marne-94/ad06fr95,2026-12-12T23:03:34.887648+00:00,acces_bloque – HTTP 403 ou contrôle d’accès,,—,non_integre,0,0,0,Adaptateur à valider
-66,PAP,https://www.pap.fr/annonce/locations-appartement-villejuif-94800-g43391,2026-12-12T23:03:37.143208+00:00,HTML reçu,,—,non_integre,0,0,0,Adaptateur à valider
-67,PAP,https://www.pap.fr/annonce/locations-chevilly-larue-94550-g43384,2026-12-12T23:03:38.957850+00:00,HTML reçu,,—,non_integre,0,0,0,Adaptateur à valider
+66,PAP,https://www.pap.fr/annonce/locations-appartement-villejuif-94800-g43391,2026-12-12T23:03:37.143208+00:00,HTML reçu,,http,ok,2,21,3,
+67,PAP,https://www.pap.fr/annonce/locations-chevilly-larue-94550-g43384,2026-12-12T23:03:38.957850+00:00,HTML reçu,,http,acces_bloque,1,7,3,Chemin exclu par robots.txt
 68,Bien'ici,https://www.bienici.com/recherche/location/orly-94310/3-pieces,2026-12-12T23:03:34.974173+00:00,aucun lien local,,chromium,ok,1,5,3,
 69,Logic-Immo,https://www.logic-immo.com/recherche-immo/location/appartement/piece-3/ile-de-france/l-hay-les-roses-94240/ad08fr36691,2026-12-12T23:03:36.132960+00:00,acces_bloque – HTTP 403 ou contrôle d’accès,,—,non_integre,0,0,0,Adaptateur à valider
 70,Leboncoin,https://www.leboncoin.fr/cl/locations/cp_chevilly-larue_94550/real_estate_type%3A2,2026-12-12T23:03:34.869113+00:00,acces_bloque – HTTP 403 ou contrôle d’accès,,—,non_integre,0,0,0,Adaptateur à valider
@@ -75,7 +75,7 @@ id,site,url,audit_utc,audit_http,conditions_reperees,mode,statut,pages,liens_fic
 74,Crédit Agricole Immobilier,https://www.ca-immobilier.fr/louer/location/appartement/94076/Villejuif,2026-12-12T23:03:46.431761+00:00,HTML reçu,https://www.ca-immobilier.fr/mentions-legales/conditions-generales-dutilisation-du-site ,http,vide_confirme,1,0,0,
 75,Crédit Agricole Immobilier,https://www.ca-immobilier.fr/louer/location/appartement/94073/Thiais,2026-12-12T23:03:48.328014+00:00,HTML reçu,https://www.ca-immobilier.fr/mentions-legales/conditions-generales-dutilisation-du-site ,http,ok,1,1,1,
 76,Square Habitat,https://www.squarehabitat.fr/annonces/location/bien/appartement/immobilier/ile-de-france/val-de-marne/villejuif-94800,2026-12-12T23:03:45.260172+00:00,HTML reçu,,http,vide_confirme,1,0,0,
-77,Le Site Immo,https://www.lesiteimmo.com/louer/appartement-3pieces/chevilly-larue-94550,2026-12-12T23:03:38.376785+00:00,HTML reçu,https://www.lesiteimmo.com/cgu-politique-de-confidentialite-cookies,—,non_integre,0,0,0,Adaptateur à valider
+77,Le Site Immo,https://www.lesiteimmo.com/louer/appartement-3pieces/chevilly-larue-94550,2026-12-12T23:03:38.376785+00:00,HTML reçu,https://www.lesiteimmo.com/cgu-politique-de-confidentialite-cookies,http,ok,1,25,3,
 78,Laforêt,https://www.laforet.com/ville/location-appartement-thiais-94320,2026-12-12T23:03:51.078869+00:00,HTML reçu,https://www.laforet.com/mentions-legales,http,ok,1,43,3,
 79,Laforêt,https://www.laforet.com/ville/location-appartement-villejuif-94800,2026-12-12T23:03:52.907926+00:00,HTML reçu,https://www.laforet.com/mentions-legales,http,ok,1,43,3,
 80,Orpi,https://www.orpi.com/location-immobiliere-chevilly-larue-centre-ville/louer-appartement/,2026-12-12T23:03:52.954280+00:00,HTML reçu,,http,ok,1,1,1,

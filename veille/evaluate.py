@@ -24,7 +24,7 @@ def assess(d, config=CONFIG):
     total = cc if cc is not None else computed
     if total is not None:
         total += extra
-    floor = (hc or 0) + extra
+    floor = max(hc or 0, d.get('published') or 0) + extra
     conflict = cc is not None and (floor > total or computed is not None and cc != computed)
     if conflict:
         criteria['budget'] = [UNKNOWN, 'montants publiés incohérents']

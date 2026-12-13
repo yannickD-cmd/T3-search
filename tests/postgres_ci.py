@@ -13,6 +13,8 @@ with psycopg.connect(DSN) as conn:
 
 for expected in [1, 0]:
     store = Store(None, DSN)
+    store.sql('set role t3_collector')
+    assert not store.sql("select has_table_privilege(current_user, 'veille_t3.events', 'DELETE')").fetchone()[0]
     store.record([(STATE, [DATA])])
     events = store.pending()
     assert len(events) == expected

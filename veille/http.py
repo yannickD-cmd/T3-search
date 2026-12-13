@@ -1,5 +1,7 @@
 """Accès public uniquement. Une session par site et un seul chargement à la fois."""
 import re
+import os
+from pathlib import Path
 import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -126,7 +128,11 @@ class Client:
         from playwright.sync_api import sync_playwright, Error
         try:
             if not self.engine:
+                local_browsers = Path(__file__).resolve().parents[1] / '.browsers'
+                if local_browsers.is_dir():
+                    os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', str(local_browsers))
                 self.engine = sync_playwright().start()
+            if not self.browser:
                 self.browser = self.engine.chromium.launch()
             self.wait()
             page = self.browser.new_page(locale='fr-FR', service_workers='block')

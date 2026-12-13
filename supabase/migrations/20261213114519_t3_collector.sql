@@ -1,0 +1,16 @@
+create role t3_collector nologin noinherit nocreatedb nocreaterole nosuperuser nobypassrls connection limit 3;
+alter role t3_collector set search_path = veille_t3;
+grant usage on schema veille_t3 to t3_collector;
+grant select,insert on veille_t3.runs, veille_t3.publications, veille_t3.versions, veille_t3.events to t3_collector;
+grant update (last_seen, active, payload, url) on veille_t3.publications to t3_collector;
+grant update (reported) on veille_t3.events to t3_collector;
+create policy collector_read on veille_t3.runs for select to t3_collector using (true);
+create policy collector_insert on veille_t3.runs for insert to t3_collector with check (true);
+create policy collector_read on veille_t3.publications for select to t3_collector using (true);
+create policy collector_insert on veille_t3.publications for insert to t3_collector with check (true);
+create policy collector_read on veille_t3.versions for select to t3_collector using (true);
+create policy collector_insert on veille_t3.versions for insert to t3_collector with check (true);
+create policy collector_read on veille_t3.events for select to t3_collector using (true);
+create policy collector_insert on veille_t3.events for insert to t3_collector with check (true);
+create policy collector_update on veille_t3.publications for update to t3_collector using (true) with check (true);
+create policy collector_update on veille_t3.events for update to t3_collector using (true) with check (true);

@@ -14,6 +14,9 @@ def detail(soup, url):
     citya = match(r'^citya-immobilier-\d+-(GES[\w-]+)$', data['ref'])
     if citya:
         data['shared_ref'] = 'citya:' + citya
+    c21 = match(r'^century-21-(\d+_\d+_\d+)$', data['ref'])
+    if c21:
+        data['shared_ref'] = 'century21:' + c21
     if data['district']:
         data['precision'] = 'quartier'
     return data

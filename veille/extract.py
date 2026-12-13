@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 from .registry import ROOT
 
 CONFIG = json.loads((ROOT / 'config.json').read_text('utf8'))
-MONEY = r'(\d{1,3}(?: \d{3})+|\d+)(?:[.,](\d{1,2}))?\s*€'
+MONEY = r'(?<![\d.,])(\d{1,3}(?: \d{3})+|\d+)(?:[.,](\d{1,2}))?\s*€'
 
 
 def text(element):

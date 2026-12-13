@@ -2,7 +2,13 @@
 
 Le kit historique du 11 décembre reste inchangé dans `collecte.py`, `pilote.json`, `sources-t3-59.csv` et `test.txt`. Dans un répertoire propre, la commande `python collecte.py --test` a extrait **145 liens**, puis zéro nouveau lien à la relecture. Bien’ici a renvoyé zéro lien HTTP, ce qui déclenche le diagnostic attendu. Chromium isolé a affiché 28 liens distincts sur la première page.
 
-## Essai de bout en bout
+## Validation des deux lots
+
+Après le [deuxième lot](lot2.md), la commande `python run.py --pages 2 --limit 3 --sqlite --replay --out out/validation` a lu 80 fiches en comptant les recouvrements. Les 76 publications correspondent à 75 groupes de logements. L’offre à Orly conserve ses deux liens. Six pistes, zéro offre confirmée, zéro nouvelle entrée à la relecture. Le rapport reste local.
+
+Sur 22 adaptateurs, 19 ont lu des fiches, Square Habitat annonce explicitement une recherche vide, At Home Immo affiche des biens déjà loués et l’Adresse n’a plus retourné de lien exploitable sur ce passage. Le journal CSV conserve cet état à côté du premier audit HTTP. La comparaison avec le premier lot montre pourquoi une panne ou un résultat manquant ne suffit pas à prouver un retrait.
+
+## Premier lot
 
 `python run.py --pages 2 --limit 3 --sqlite --replay --out out/recette`
 

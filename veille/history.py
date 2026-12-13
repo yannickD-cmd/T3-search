@@ -67,8 +67,10 @@ class Store:
         if self.pg:
             import psycopg
             host = psycopg.conninfo.conninfo_to_dict(dsn).get('host')
-            sslmode = 'prefer' if host == '127.0.0.1' else 'require'
-            self.db = psycopg.connect(dsn, sslmode=sslmode, connect_timeout=12, prepare_threshold=None)
+            tls = {'sslmode': 'prefer' if host == '127.0.0.1' else 'require'}
+            if host and host.endswith('.supabase.com'):
+                tls = {'sslmode': 'verify-full', 'sslrootcert': str(ROOT / 'supabase/prod-ca-2021.crt')}
+            self.db = psycopg.connect(dsn, **tls, connect_timeout=12, prepare_threshold=None)
             self.db.execute('set search_path to veille_t3')
             self.db.execute('select 1 from runs limit 1')
             self.db.commit()

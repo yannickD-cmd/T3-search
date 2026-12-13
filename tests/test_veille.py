@@ -17,6 +17,8 @@ from sites.inli import scraper as inli
 from sites.cdc_habitat import scraper as cdc
 from sites.bienici import scraper as bienici
 from sites.square_habitat import scraper as square
+from sites.paruvendu import scraper as paruvendu
+from sites.century_21_aars_immo import scraper as aars
 from veille.registry import entries, ROOT
 from veille.http import check, clean, Client, Incident
 from veille.collect import scan, links, SITES
@@ -79,6 +81,17 @@ class Cases(unittest.TestCase):
         d = cdc.detail(s, LINK)
         self.assertEqual((d['cc'], d['postal'], d['ref'], d['mandatory']), (119999, '94320', 'A-42', 1500))
         self.assertEqual(assess(d)['status'], NO)
+
+    def test_reference_before_price(self):
+        page = soup('Thiais (94320) <h1>Appartement F2 à louer 2 pièces</h1>'
+                    'Ref : 27866 975,88 € par mois charges comprises')
+        self.assertEqual(aars.detail(page, LINK)['cc'], 97588)
+
+    def test_workflow_lists_all_sites(self):
+        doc = yaml.safe_load((ROOT / '.github/workflows/veille.yml').read_text('utf8'))
+        triggers = doc.get('on', doc.get(True))
+        options = triggers['workflow_dispatch']['inputs']['site']['options']
+        self.assertEqual(set(options), {'tous'} | {m.__name__.split('.')[1] for m in SITES.values()})
 
     def test_empty_js_and_square(self):
         client = Mock()
@@ -179,6 +192,17 @@ class History(unittest.TestCase):
         self.assertTrue(first[0]['listing']['differences'])
         self.assertEqual(self.record(dict(b, cc=110000)), [])
         self.assertEqual(self.store.sql('select count(*) from versions').fetchone()[0], 4)
+
+    def test_real_agency_reference(self):
+        first = bienici.detail(soup('<h1>Location appartement 3 pièces 56 m² 94310 Orly</h1>'
+                                    '1 200 € par mois charges comprises 2 chambres'),
+                               'https://www.bienici.com/annonce/location/orly/appartement/3pieces/century-21-202_761_27889')
+        other = paruvendu.detail(soup('<h1>Location Appartement 3 pièces 56 m² Orly (94310)</h1>'
+                                     '1 200 € CC CENTURY 21 2 chambres Réf. annonce ParuVendu 202_761_27889'),
+                                 'https://www.paruvendu.fr/immobilier/location/appartement/1298543591A1KILHAP000')
+        events = self.record(dict(first, site=bienici.NAME, seen='1'), dict(other, site=paruvendu.NAME, seen='1'))
+        self.assertEqual(len(events), 1)
+        self.assertEqual(len(events[0]['listing']['links']), 2)
 
     def test_partial_and_withdrawal(self):
         self.record(DATA)

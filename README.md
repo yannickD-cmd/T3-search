@@ -1,6 +1,6 @@
 # Veille T3 · Val-de-Marne
 
-Pilote du 13 décembre 2026. **10 sites avec des fiches lues, 1 avec un résultat vide explicite, 48 en attente**, sur 59. Le [bilan de recette](docs/recette.md) décrit les limites et le [détail par URL](docs/audit.csv) conserve les 82 recherches. Aucune candidature, notification externe ou planification active.
+Pilote du 13 décembre 2026. **22 adaptateurs sur 59 sites**. Les 37 autres sites restent dans l’inventaire. Le [bilan de recette](docs/recette.md) décrit les limites et le [détail par URL](docs/audit.csv) conserve les 82 recherches. Aucune candidature, notification externe ou planification active.
 
 ## Installation
 
@@ -41,9 +41,9 @@ Le pilote initial `python collecte.py --test` reste disponible. Lancer dans un r
 
 ## Supabase et GitHub Actions
 
-La migration [veille_t3](supabase/migrations/20261212230714_veille_t3.sql) a été appliquée au projet désigné. Pour une base Supabase vierge, l’exécuter une fois dans une transaction avec le SQL Editor ou les migrations Supabase. Le schéma privé utilise RLS sans accès client. Utiliser une connexion PostgreSQL propriétaire du schéma ou un rôle dédié disposant des droits et politiques appropriés. Les tables SQLite se créent automatiquement.
+Les migrations [veille_t3](supabase/migrations/20261212230714_veille_t3.sql) et [t3_collector](supabase/migrations/20261213114519_t3_collector.sql) ont été appliquées au projet désigné. Pour une base Supabase vierge, les exécuter dans l’ordre dans une transaction avec le SQL Editor ou les migrations Supabase. Le schéma privé utilise RLS sans accès client. Le rôle dédié peut lire et insérer, actualiser les fiches et acquitter le rapport. Il ne peut pas supprimer l’historique. Sur une nouvelle installation, activer sa connexion et définir son mot de passe séparément, hors migration. Les tables SQLite se créent automatiquement.
 
-Dans [les secrets Actions](https://github.com/yannickD-cmd/T3-search/settings/secrets/actions), enregistrer comme `DATABASE_URL` l’URI PostgreSQL du **Session pooler** trouvée sous Connect dans Supabase, avec le mot de passe encodé pour une URL. Voir le [guide des connexions](https://supabase.com/docs/guides/database/connecting-to-postgres). Ne jamais mettre cette valeur dans le code, les entrées manuelles ou les logs.
+Le secret [Actions](https://github.com/yannickD-cmd/T3-search/settings/secrets/actions) `DATABASE_URL` contient l’URI PostgreSQL du **Session pooler**, avec le rôle `t3_collector` et le mot de passe encodé pour une URL. En cas de rotation, mettre à jour le rôle et le secret ensemble. Voir le [guide des connexions](https://supabase.com/docs/guides/database/connecting-to-postgres). La vérification TLS du pooler utilise le [certificat public Supabase](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt) du dépôt. Ne jamais mettre le mot de passe dans le code, les entrées manuelles ou les logs.
 
 1. Lancer **Actions → Veille T3 → Run workflow** deux fois avec les mêmes paramètres. Vérifier la mention Supabase, les nombres de fiches et les événements. Sans secret, le test manuel utilise une base SQLite éphémère. Le workflow Tests vérifie aussi la migration et deux connexions à PostgreSQL 17 jetable.
 2. Le résumé affiche le rapport et les artefacts conservent les deux sorties sept jours. **Sur un dépôt public, considérer le résumé et les artefacts comme publics**. Ne jamais y intégrer les données du dossier. Les annonces sont issues des fiches publiques.

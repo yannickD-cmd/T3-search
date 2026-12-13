@@ -6,7 +6,7 @@ on:
         description: Site ou ensemble des adaptateurs
         type: choice
         default: tous
-        options: [tous, inli, cdc_habitat, orpi, bienici, citya, lamy, laforet, century21, ladresse, credit_agricole, square_habitat]
+        options: [tous, inli, cdc_habitat, orpi, bienici, citya, lamy, laforet, century21, ladresse, credit_agricole, square_habitat, pap, le_site_immo, paruvendu, entreparticuliers, oralia, guy_hoquet, century_21_aars_immo, iad, at_home_immo, lodgis, morningcroissant]
       limit:
         description: Fiches par recherche
         type: number
