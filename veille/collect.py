@@ -3,9 +3,11 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from importlib import import_module
 import re
+import time
 from urllib.parse import urljoin, urlsplit
 
 from .extract import prioritize, text
+from .evaluate import assess, NO
 from .http import Client, Incident, clean, local
 from .registry import ROOT, entries
 
@@ -39,10 +41,91 @@ def links(site, soup, base, number):
     return found, following
 
 
-def scan(row, site, client, pages, limit, browser, cache):
-    js = bool(site and getattr(site, 'BROWSER', False) and browser)
+STOP = {'acces_bloque', 'compte_requis', 'indisponible'}
+
+
+def search_page(site, client, url, number, modes, state):
+    """Unir les résultats statiques et rendus, même si HTTP a trouvé des liens."""
+    cards, following, loaded = {}, None, False
+    empty = False
+    for js in modes:
+        try:
+            target, soup = client.get(url, js, search=True)
+            if urlsplit(target).path == '/':
+                raise Incident('erreur', 'Page générique')
+            found, nxt = links(site, soup, target, number)
+            loaded = True
+            for link, label in found.items():
+                if link not in cards or len(label) > len(cards[link]):
+                    cards[link] = label
+            if js:
+                state['browser_pages'] += 1
+            following = following or nxt
+            empty |= bool(getattr(site, 'EMPTY', None) and site.EMPTY in text(soup))
+        except Incident as exc:
+            if exc.status in STOP or exc.reason in ('Temps de collecte écoulé', 'Redirection hors site') or len(modes) == 1:
+                raise
+            if exc.reason.startswith('HTTP ') and not cards:
+                raise
+            state['incidents'].append(dict(url=url, status=exc.status, reason=exc.reason))
+    if not loaded:
+        last = state['incidents'][-1]
+        raise Incident(last['status'], last['reason'])
+    return cards, following, empty
+
+
+def read_detail(site, client, direct, js):
+    final, soup = client.get(direct, js)
+    if not re.search(site.PATTERN, urlsplit(final).path):
+        raise Incident('erreur', 'Fiche redirigée, disponibilité à vérifier')
+    if re.search(r'annonce (?:a été retirée|n.est plus disponible)', text(soup)[:1200], re.I):
+        raise Incident('indisponible', 'Retrait explicite')
+    return site.detail(soup, final)
+
+
+def missing(data):
+    fields = [data.get(k) for k in ('postal', 'rooms', 'area', 'beds')]
+    return sum(v is None for v in fields) + 2 * (assess(data)['total'] is None)
+
+
+def extract_detail(site, client, direct, modes, state):
+    if len(modes) == 1:
+        return read_detail(site, client, direct, modes[0])
+    initial = None
+    try:
+        initial = read_detail(site, client, direct, False)
+    except (ValueError, AttributeError, IndexError, KeyError, TypeError):
+        pass  # Le rendu peut fournir les éléments absents du HTML initial.
+    if initial and (assess(initial)['status'] == NO or not missing(initial)):
+        return initial
+    state['browser_details'] += 1
+    try:
+        rendered = read_detail(site, client, direct, True)
+    except Exception as exc:
+        if not initial or getattr(exc, 'status', '') in STOP or getattr(exc, 'reason', '') == 'HTTP 410':
+            raise
+        state['incidents'].append(dict(url=direct, status=getattr(exc, 'status', 'erreur'),
+                                      reason='Rendu incomplet, fiche HTTP conservée'))
+        return initial
+    if not initial:
+        return rendered
+    differences = {k: [initial[k], rendered[k]] for k in
+                   ('ref', 'postal', 'area', 'rooms', 'beds', 'cc', 'hc', 'charges', 'mandatory')
+                   if initial.get(k) is not None and rendered.get(k) is not None and initial[k] != rendered[k]}
+    if differences:
+        state['incidents'].append(dict(url=direct, status='erreur', reason='Divergence entre HTTP et Chromium'))
+        initial['render_differences'] = differences
+        initial.setdefault('alerts', []).append('Données divergentes entre HTTP et Chromium — ' + str(differences))
+        return initial
+    return rendered if missing(rendered) < missing(initial) else initial
+
+
+def scan(row, site, client, pages, limit, browser, cache, recent=None, chromium_only=False, deadline=None):
+    js = browser and (chromium_only or getattr(site, 'BROWSER', False))
+    modes = (True,) if js else (False, True) if browser else (False,)
     state = dict(index=row['index'], site=row['site'], url=row['url'], at=stamp(),
-                 mode='chromium' if js else 'http', status='non_integre', pages=0,
+                 mode='chromium' if js else 'http+chromium' if browser else 'http',
+                 status='non_integre', pages=0, browser_pages=0, browser_details=0, attempted=[],
                  links=[], details=0, incidents=[], reason='Adaptateur à valider', more=False)
     if not site:
         state['mode'] = '—'
@@ -54,38 +137,50 @@ def scan(row, site, client, pages, limit, browser, cache):
     state['reason'] = ''
     try:
         for i in range(1, pages + 1):
-            final, soup = client.get(url, js)
-            if final in visited or urlsplit(final).path == '/':
-                raise Incident('erreur', 'Page générique ou répétée')
-            visited.add(final)
+            if deadline and time.monotonic() >= deadline:
+                raise Incident('erreur', 'Temps de collecte écoulé')
+            # CDC Habitat peut revenir à l'URL de départ avec une autre page de résultats.
+            if url in visited:
+                raise Incident('erreur', 'Boucle de pagination')
+            visited.add(url)
+            found, url, empty = search_page(site, client, url, i, modes, state)
             state['pages'] += 1
-            found, url = links(site, soup, final, i)
             state['more'] = bool(url)
             if not found:
-                if i == 1 and getattr(site, 'EMPTY', None) and site.EMPTY in text(soup):
+                if i == 1 and empty and not state['incidents']:
                     state['status'] = 'vide_confirme'
                     return state, []
                 status = 'javascript_requis' if getattr(site, 'BROWSER', False) else 'erreur'
                 raise Incident(status, 'Aucun lien extrait, résultat à vérifier')
+            if cards and not found.keys() - cards.keys():
+                state['more'] = True
+                raise Incident('erreur', 'Page répétée sans nouvelle fiche')
             cards.update(found)
             if not url:
                 break
     except Exception as exc:
         state.update(status=getattr(exc, 'status', 'erreur'),
                      reason=getattr(exc, 'reason', type(exc).__name__))
-        if not cards:
+        if not cards or state['status'] in STOP:
+            state['links'] = list(cards)
+            state['more'] = bool(cards) or state['reason'] == 'Temps de collecte écoulé'
             return state, []
     state['links'] = list(cards)
-    state['more'] |= len(cards) > limit
-    for direct, _ in sorted(cards.items(), key=prioritize)[:limit]:
+    recent = recent or {}
+    ordered = sorted(cards.items(), key=lambda item: (recent.get(item[0], ''), prioritize(item)))
+    for direct, _ in ordered:
+        if deadline and time.monotonic() >= deadline:
+            state.update(more=True, status='erreur', reason='Temps de collecte écoulé')
+            break
+        if direct not in cache and len(state['attempted']) >= limit:
+            state['more'] = True
+            continue
         try:
             if direct not in cache:
-                final, soup = client.get(direct, js)
-                if not re.search(site.PATTERN, urlsplit(final).path):
-                    raise Incident('erreur', 'Fiche redirigée, disponibilité à vérifier')
-                if re.search(r'annonce (?:a été retirée|n.est plus disponible)', text(soup)[:1200], re.I):
-                    raise Incident('indisponible', 'Retrait explicite')
-                data = site.detail(soup, final)
+                state['attempted'].append(direct)
+                if js:
+                    state['browser_details'] += 1
+                data = extract_detail(site, client, direct, modes, state)
                 data.update(site=row['site'], seen=stamp())
                 cache[direct] = data
             listings.append(dict(cache[direct], search=row['url']))
@@ -96,20 +191,23 @@ def scan(row, site, client, pages, limit, browser, cache):
             if reason == 'HTTP 410':
                 code = 'indisponible'
             state['incidents'].append(dict(url=direct, status=code, reason=reason))
-            if code in ('acces_bloque', 'compte_requis', 'javascript_requis'):
+            if code in ('acces_bloque', 'compte_requis'):
+                state['more'] = True
+                state.update(status=code, reason=reason)
                 break
     if not state['reason']:
         if state['details']:
             state['status'] = 'ok'
             if state['incidents']:
-                state['reason'] = 'Fiches partiellement lisibles'
+                state['reason'] = 'Lecture partielle — ' + state['incidents'][0]['reason']
         else:
             issue = state['incidents'][0]
             state.update(status=issue['status'], reason=issue['reason'])
     return state, listings
 
 
-def collect(selected, pages, limit, browser, main_only=False):
+def collect(selected, pages, limit, browser, main_only=False, recent=None, chromium_only=False, max_seconds=None):
+    deadline = time.monotonic() + max_seconds if max_seconds else None
     groups = defaultdict(list)
     for row in entries():
         site = SITES.get(row['site'])
@@ -120,16 +218,18 @@ def collect(selected, pages, limit, browser, main_only=False):
         groups[row['site']].append(row)
 
     def visit(rows):
-        client, cache, result = Client(), {}, []
+        client, cache, result = Client(deadline=deadline), {}, []
         try:
             for row in rows:
-                state, listings = scan(row, SITES.get(row['site']), client, pages, limit, browser, cache)
+                state, listings = scan(row, SITES.get(row['site']), client, pages, limit, browser, cache,
+                                       recent=recent, chromium_only=chromium_only, deadline=deadline)
                 result.append((state, listings))
                 if state['status'] == 'acces_bloque' or any(
                         i['status'] == 'acces_bloque' for i in state['incidents']):
                     for other in rows[len(result):]:
                         result.append((dict(state, index=other['index'], url=other['url'],
-                                            pages=0, links=[], details=0, incidents=[], status='acces_bloque',
+                                            pages=0, links=[], details=0, incidents=[], attempted=[],
+                                            browser_pages=0, browser_details=0, status='acces_bloque',
                                             reason='Collecte suspendue après blocage du site'), []))
                     break
         finally:

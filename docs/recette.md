@@ -1,5 +1,24 @@
 # Recette locale du 13 décembre 2026 · Europe/Paris
 
+## Contrôle du mode automatique Chromium
+
+```sh
+python run.py --sites inli bienici orpi cdc_habitat --pages 3 --limit 12 --sqlite --replay --out out/chromium-pilot
+```
+
+Le navigateur a rendu 18 pages de recherche. Les 67 lectures de fiches, recherches locales comprises, donnent 63 publications distinctes, 12 pistes et zéro nouvel événement à la relecture. Le passage était volontairement limité. Les résultats incluent les recherches de proximité dont les logements peuvent se situer en dehors des huit villes.
+
+| Site | Pages rendues | Liens distincts | Fiches lues avec recouvrements |
+|---|---:|---:|---:|
+| Bien’ici | 4 | 78 | 17 |
+| in’li | 4 | 70 | 13 |
+| CDC Habitat | 5 | 49 | 24 |
+| Orpi | 5 | 45 | 13 |
+
+Le premier passage interrompait la pagination de Thiais après 16 liens. CDC Habitat revenait à la même adresse avec des résultats différents. La correction distingue les URL demandées des URL finales et contrôle les nouveaux liens. La commande `python run.py --sites cdc_habitat --pages 5 --limit 6 --sqlite --replay --out out/cdc-pages` a ensuite trouvé 56 liens sur quatre pages à Thiais et 43 liens sur trois pages pour le département. Les deux recherches ont produit 18 lectures avec recouvrements et zéro piste dans cet échantillon. La recherche locale inclut les communes voisines.
+
+Le test hors ligne `python -m tests.chromium_smoke` sert deux pages à Chromium sans accès réseau. Un script ajoute le lien puis une autre page affiche le loyer de 1 300 € et la surface de 52 m² après chargement. Le contrôle vérifie que le collecteur retrouve les deux informations. Les tests unitaires couvrent la fusion des liens, la rotation des URL, le mode Chromium seul, les erreurs, les blocages et le délai maximal.
+
 ## Contrôle complémentaire du 13 décembre au soir
 
 Le plafond est passé à 1 300 € CC et la surface minimale à 45 m². Le premier échantillon de trois fiches par recherche laissait de côté des T3, y compris chez in’li. Les commandes suivantes permettent de refaire les deux contrôles avec les critères actuels.

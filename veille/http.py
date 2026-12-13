@@ -59,11 +59,12 @@ def check(status, url, soup):
 
 
 class Client:
-    def __init__(self, pause=1.2):
+    def __init__(self, pause=1.2, deadline=None):
         self.session = requests.Session()
         self.session.headers.update({'User-Agent': USER_AGENT})
         self.rules = {}
         self.pause, self.next_request = pause, 0
+        self.deadline = deadline
         self.browser = self.engine = None
 
     def close(self):
@@ -74,6 +75,8 @@ class Client:
             self.engine.stop()
 
     def wait(self):
+        if self.deadline and max(time.monotonic(), self.next_request) >= self.deadline:
+            raise Incident('erreur', 'Temps de collecte écoulé')
         time.sleep(max(0, self.next_request - time.monotonic()))
         self.next_request = time.monotonic() + self.pause
 
@@ -107,14 +110,14 @@ class Client:
         if not self.rules[site].can_fetch(USER_AGENT, url):
             raise Incident('acces_bloque', 'Chemin exclu par robots.txt')
 
-    def get(self, url, browser=False):
+    def get(self, url, browser=False, *, search=False):
         base = url
         for _ in range(5):
             if not local(url, base):
                 raise Incident('erreur', 'Redirection hors site')
             self.allowed(url)
             if browser:
-                return self.render(url)
+                return self.render(url, search=search)
             r = self.request(url)
             if r.is_redirect:
                 url = urljoin(url, r.headers['location'])
@@ -124,7 +127,7 @@ class Client:
             return clean(url), soup
         raise Incident('erreur', 'Trop de redirections')
 
-    def render(self, url):
+    def render(self, url, *, search=False):
         from playwright.sync_api import sync_playwright, Error
         try:
             if not self.engine:
@@ -137,17 +140,57 @@ class Client:
             self.wait()
             page = self.browser.new_page(locale='fr-FR', service_workers='block')
             try:
-                page.route('**/*', lambda route: route.abort() if
-                           route.request.resource_type in ('image', 'media', 'font') or
-                           (route.request.is_navigation_request() and not local(route.request.url, url))
-                           else route.continue_())
-                r = page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                denied = []
+
+                def guard(route):
+                    req = route.request
+                    if req.is_navigation_request():
+                        if not local(req.url, url):
+                            return route.abort()
+                        try:
+                            self.allowed(req.url)
+                        except Incident as exc:
+                            denied.append(exc)
+                            return route.abort()
+                    if req.resource_type in ('image', 'media', 'font'):
+                        return route.abort()
+                    route.fallback()
+
+                page.route('**/*', guard)
+                try:
+                    r = page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                except Error:
+                    if denied:
+                        raise denied[0]
+                    raise
                 if r is None:
                     raise Incident('erreur', 'Navigation interrompue')
-                if r.status < 400:
+                if r.status == 429:
+                    self.next_request = max(self.next_request, time.monotonic() + delay(r.headers.get('retry-after')))
+                anchors = {}
+                if r.status < 400 and search:
+                    page.wait_for_timeout(1800)
+                    check(r.status, page.url, BeautifulSoup(page.content(), 'html.parser'))
+                    # Les listes différées se remplissent parfois au défilement.
+                    for _ in range(3):
+                        for href, label in page.eval_on_selector_all('a[href]', 'a => a.map(n=>[n.href,n.innerText])'):
+                            if local(href, url) and (href not in anchors or len(label or '') > len(anchors[href])):
+                                anchors[href] = label or ''
+                        page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
+                        page.wait_for_timeout(1400)
+                elif r.status < 400:
                     page.wait_for_timeout(6000)
+                if denied:
+                    raise denied[0]
+                if not local(page.url, url):
+                    raise Incident('erreur', 'Redirection hors site')
                 soup = BeautifulSoup(page.content(), 'html.parser')
                 check(r.status, page.url, soup)
+                if anchors and soup.body:
+                    for href, label in anchors.items():
+                        a = soup.new_tag('a', href=href)
+                        a.string = label
+                        soup.body.append(a)
                 return clean(page.url), soup
             finally:
                 page.close()

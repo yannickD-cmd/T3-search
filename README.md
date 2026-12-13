@@ -32,9 +32,11 @@ Sous Linux, utiliser `python3 -m venv .venv`, puis `source .venv/bin/activate`. 
 | Usage | Commande |
 |---|---|
 | Tests hors ligne | `python -m unittest -v` |
+| Extraction JavaScript hors ligne | `python -m tests.chromium_smoke` |
 | Deux bailleurs, une page chacun, relecture identique | `python run.py --sites inli cdc_habitat --main-only --pages 1 --limit 3 --sqlite --replay --out out/pilote` |
 | Un site et ses recherches locales | `python run.py --sites orpi --sqlite --out out/orpi` |
-| Recette réelle avec Chromium | `python run.py --pages 2 --limit 3 --sqlite --replay --out out/recette` |
+| Recette réelle en mode automatique | `python run.py --sites inli bienici orpi cdc_habitat --pages 3 --limit 12 --sqlite --replay --out out/chromium-pilot` |
+| Tout lire avec Chromium sur un seul site | `python run.py --sites inli --chromium-only --pages 3 --limit 12 --sqlite --out out/navigateur` |
 | Veille de tous les adaptateurs intégrés | `python run.py` |
 | Audit des recherches d’un lot | `python audit.py --sites bienici orpi seloger` |
 | Audit d’accès du registre | `python audit.py` |
@@ -43,11 +45,21 @@ Le pilote initial `python collecte.py --test` reste disponible. Lancer dans un r
 
 `run.py` écrit `rapport.md` et `rapport.json` dans `out/veille/` par défaut. Sans `DATABASE_URL`, l’historique se trouve dans `history.sqlite` du même dossier. Un dossier de recette différent garde une base distincte. Un second passage ne signale que les changements, même si le premier rapport a été remplacé. Pour conserver un premier rapport, archiver ses deux fichiers avant une autre collecte. La relecture intégrée réutilise les objets en mémoire et conserve le premier rapport.
 
+## Vérifier la couverture
+
+Dans **Actions → Veille T3 → Run workflow**, choisir les sites, le mode et les plafonds. Chromium est installé sur le runner pour les modes `auto` et `chromium`. Le PC personnel peut rester éteint. La planification quotidienne reste désactivée.
+
+- **auto** cumule les liens du HTML et ceux du navigateur sur chaque page de recherche. Trois défilements permettent de relever des liens chargés après l’ouverture. Bien’ici utilise directement le navigateur. Les autres adaptateurs relisent dans Chromium les fiches publiques que leur analyseur ne comprend pas et les pistes avec commune, prix, nombre de pièces, chambres ou surface manquants. Les écarts de valeurs sont signalés dans le rapport.
+- **chromium** rend toutes les pages et fiches du lot dans le navigateur. Ce mode est plus lent. Choisir un site ou un petit lot pour une vérification ciblée.
+- **http** utilise uniquement le HTML initial. Ce mode peut omettre des annonces chargées en JavaScript.
+
+Le rapport indique les recherches partielles, les liens repérés et le nombre de fiches lues. Dans `rapport.json`, voir `mode`, `attempted`, `browser_pages`, `browser_details`, `more` et `incidents`. Si un plafond est atteint, augmenter les paramètres pour la recherche concernée. À base identique, la veille traite en priorité les URL absentes des 30 derniers passages, puis les moins récemment tentées. Les fiches communes à plusieurs recherches du même site ne consomment qu’une fois le quota. Cette rotation concerne les liens encore présents sur les pages consultées. Une annonce éphémère, une pagination non détectée ou un site inaccessible peuvent toujours laisser des offres hors du rapport.
+
 ## Organisation
 
 - Chaque dossier `sites/<nom>/` associe dans `source.json` le nom, les hôtes autorisés et les lignes du CSV, numérotées à partir de 1. `url_pilote` est prioritaire si renseignée. Les branches et les recherches locales restent distinctes.
 - Pour ajouter un adaptateur, créer `scraper.py` dans ce dossier avec `NAME`, `PATTERN`, `detail(soup, url)` et éventuellement `EMPTY` ou `BROWSER`. Voir [Orpi](sites/orpi/scraper.py) et [Bien’ici](sites/bienici/scraper.py). Ajouter son nom aux choix du workflow, un test et une ligne de recette. Les sites sans adaptateur ne produisent aucune alerte.
-- Trois sites simultanés maximum, une requête à la fois par site, intervalle minimal 1,2 s, une reprise transitoire, arrêt sur contrôle d’accès. Les requêtes HTTP consultent robots.txt. Les recherches sont plafonnées à trois pages et douze fiches par URL par défaut. Les paramètres `--pages` et `--limit` changent ces plafonds. Une page avec liens ne garantit pas une couverture complète.
+- Trois sites simultanés maximum, une navigation à la fois par site, intervalle minimal 1,2 s, une reprise HTTP transitoire, arrêt sur contrôle d’accès. Les requêtes consultent robots.txt. Les recherches sont plafonnées à cinq pages et quarante fiches par URL par défaut. Les paramètres `--pages` et `--limit` changent ces plafonds. Sur GitHub Actions, la collecte cesse d’engager de nouvelles lectures après 45 minutes pour laisser le temps de sauvegarder les résultats et le rapport.
 - `config.json` définit le budget en centimes, les communes, l’école, les horaires locaux provisoires et la pondération. La grille est partiellement alimentée. Une donnée absente reste à vérifier. Les observations sont des mentions de l’annonce. Aucun trajet routier, examen visuel, contrôle externe de quartier ou rapprochement avec un dossier privé n’est encore automatisé.
 - `veille/history.py` conserve publications, versions, passages et événements. Référence partagée identifiable ou adresse, étage, surface, pièces et photo concordants permettent un rapprochement. Les cas moins sûrs restent séparés. Une disparition de la recherche ne désactive aucune fiche. Un retrait explicite ou HTTP 410 désactive uniquement la publication concernée, si elle est revisitée.
 

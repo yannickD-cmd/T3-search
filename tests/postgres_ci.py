@@ -15,10 +15,11 @@ for expected in [1, 0]:
     store = Store(None, DSN)
     store.sql('set role t3_collector')
     assert not store.sql("select has_table_privilege(current_user, 'veille_t3.events', 'DELETE')").fetchone()[0]
-    store.record([(STATE, [
+    store.record([(dict(STATE, attempted=[DATA['url']]), [
         dict(DATA, area=45, private_marker='omit_this', dossier={'internal':'omit_this'}),
         dict(DATA, ref='small', url=DATA['url'] + '-small', area=44.99),
     ])])
+    assert DATA['url'] in store.recent_attempts()
     feed = store.sql('select listings from public.t3_listing_feed').fetchone()[0]
     assert len(feed) == 1 and feed[0]['offers'][0]['url'] == DATA['url']
     assert feed[0]['offers'][0]['rent'] == 120000 and 'omit_this' not in str(feed)

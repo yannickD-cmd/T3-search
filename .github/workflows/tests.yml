@@ -28,4 +28,5 @@ jobs:
       - run: python -m unittest -v
       - run: python -m tests.postgres_ci
       - run: python -m playwright install chromium --only-shell --with-deps
+      - run: python -m tests.chromium_smoke
       - run: python -m tests.frontend_smoke

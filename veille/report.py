@@ -52,8 +52,15 @@ def write(folder, run, pairs, events, label):
     lines.extend(['## Couverture', f'{count}/59 sources avec fiche ou résultat vide confirmé. '
                   f'{len(usable)}/{len(states)} recherches exploitables dans ce lot.',
                   ' · '.join(f'{k} × {v}' for k, v in Counter(x['status'] for x in states).items())])
-    if any(s['more'] for s in states):
-        lines.append('Échantillon limité. Des pages ou des fiches restent à lire.')
+    limited = [s for s in states if s['more']]
+    if limited:
+        lines.append(f'Collecte partielle sur {len(limited)} recherches. Des pages ou des fiches restent à lire.')
+        for s in limited:
+            lines.append(f"- [{safe(s['site'])} nº{s['index']}](<{s['url']}>) — "
+                         f"{s['details']} fiches lues sur {len(s.get('links', []))} liens repérés. "
+                         "Vérifier la pagination ou les limites.")
+    lines.append(f"Chromium — {sum(s.get('browser_pages', 0) for s in states)} pages de résultats rendues, "
+                 f"{sum(s.get('browser_details', 0) for s in states)} lectures de fiches tentées.")
     if not usable:
         lines.append('**Collecte inexploitable.**')
     for s in states:

@@ -83,6 +83,17 @@ class Store:
     def sql(self, query, *params):
         return self.db.execute(query.replace('?', '%s') if self.pg else query, params)
 
+    def recent_attempts(self):
+        """Relire les URL découvertes mais pas encore visitées avant les fiches récentes."""
+        recent = {}
+        for started, coverage in self.sql('select started, coverage from runs order by started desc limit 30'):
+            for state in json.loads(coverage):
+                for url in state.get('attempted', []):
+                    recent.setdefault(url, started)
+        if self.pg:
+            self.db.commit()  # Pas de transaction ouverte pendant les requêtes réseau.
+        return recent
+
     def record(self, pairs):
         run = uuid.uuid4().hex
         states = [s for s, _ in pairs]

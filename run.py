@@ -19,9 +19,11 @@ def positive(value):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--sites', nargs='+', choices=sorted(m.__name__.split('.')[1] for m in SITES.values()))
-    parser.add_argument('--pages', type=positive, default=3)
-    parser.add_argument('--limit', type=positive, default=12, help='Fiches par URL de recherche')
-    parser.add_argument('--http-only', action='store_true')
+    parser.add_argument('--pages', type=positive, default=5)
+    parser.add_argument('--limit', type=positive, default=40, help='Fiches par URL de recherche')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--http-only', action='store_true')
+    modes.add_argument('--chromium-only', action='store_true')
     parser.add_argument('--main-only', action='store_true')
     parser.add_argument('--out', type=Path, default=Path('out/veille'))
     parser.add_argument('--sqlite', action='store_true', help='Ignorer DATABASE_URL')
@@ -47,7 +49,9 @@ def main():
         if args.ack:
             db.acknowledge(json.loads((args.out / 'rapport.json').read_text('utf8'))['events'])
             return 0
-        pairs = collect(args.sites, args.pages, args.limit, not args.http_only, args.main_only)
+        pairs = collect(args.sites, args.pages, args.limit, not args.http_only, args.main_only,
+                        recent=db.recent_attempts(), chromium_only=args.chromium_only,
+                        max_seconds=45 * 60 if os.getenv('GITHUB_ACTIONS') else None)
         run = db.record(pairs)
         events = db.pending()
         ok = write(args.out, run, pairs, events, label)
