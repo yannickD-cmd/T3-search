@@ -36,4 +36,17 @@ Le [journal par recherche](audit.csv) inclut les autres sites, les erreurs, les 
 - l’Adresse, Fresnes, 66,49 m². La fiche donne 1 123 € CC, 115 € de charges et deux chambres. Les 1 008 € de dépôt sont exclus.
 - CDC Habitat, L’Haÿ-les-Roses, 63 m². Les 1 521,52 € mensuels excluent le logement. Les annonces voisines de l’Essonne sont écartées indépendamment du prix.
 
-Les tests hors ligne vérifient les seuils, la localisation, les deux trajets, les doublons, les modifications de prix, le retrait explicite, les incidents et la reprise de publication. Le test Supabase a vérifié la lecture et l’écriture sur les quatre tables dans une transaction annulée. La persistance entre deux exécutions GitHub reste à valider.
+Les 20 tests hors ligne vérifient notamment les seuils, la localisation, les deux trajets, les doublons, les modifications de prix, le retrait explicite, les incidents et la reprise de publication. Le [workflow de tests](https://github.com/yannickD-cmd/T3-search/actions/runs/49160545414) a aussi vérifié deux connexions au PostgreSQL 17 de CI avec les permissions du rôle de collecte.
+
+## Deux passages avec Supabase
+
+Même révision `9a839fb`, choix `tous`, trois fiches par recherche et deux pages maximum. Les deux rapports ont été publiés par le workflow. Aucun événement en attente après le second passage.
+
+| Exécution GitHub du 13 décembre | Fiches lues | Sources avec fiches | Versions écrites | Événements publiés |
+|---|---:|---:|---:|---:|
+| [Premier passage](https://github.com/yannickD-cmd/T3-search/actions/runs/49160548611) | 71 | 18 | 66 | 6 |
+| [Deuxième passage](https://github.com/yannickD-cmd/T3-search/actions/runs/49160777350) | 71 | 18 | 3 | 0 |
+
+Après les deux passages, le schéma privé contenait 68 publications pour 67 groupes. L'échantillon a changé entre les deux collectes, distinctes du test de relecture identique. Les six pistes du premier passage correspondent aux six pistes de la validation locale par commune, prix et surface. Orly conserve ses deux liens. Aucun trajet n’a été mesuré.
+
+PAP a renvoyé un HTTP 403 depuis le runner. Les deux requêtes locales suivantes de PAP ont été suspendues. Les neuf lectures PAP locales expliquent l’écart de volume. Square Habitat a indiqué zéro résultat. L’Adresse, At Home Immo et la pagination de CDC Habitat à Thiais ont les limites signalées plus haut. La cadence quotidienne reste désactivée.
