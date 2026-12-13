@@ -28,18 +28,28 @@
         <h1 id="heading">Appartements T3</h1>
         <p class="meta">
           <span class="region"><span data-icon="pin"></span>Val-de-Marne</span>
-          <span class="dot">·</span> 45 m² min. <span class="dot">·</span> 1 200 € CC max.
+          <span class="dot">·</span> 45 m² min. <span class="dot">·</span> 1 300 € CC max.
           <span class="dot">·</span> <span id="result" aria-live="polite">Chargement…</span>
         </p>
       </div>
       <div class="filters">
-        <label><span data-icon="map"></span><select id="town" aria-label="Filtrer par ville"><option value="">Toutes les villes</option></select><span data-icon="down"></span></label>
+        <label><span data-icon="map"></span><select id="town" aria-label="Filtrer par ville">
+          <option value="">Toutes les villes</option>
+          <option value="Cachan">Cachan</option>
+          <option value="Chevilly-Larue">Chevilly-Larue</option>
+          <option value="Fresnes">Fresnes</option>
+          <option value="L’Haÿ-les-Roses">L’Haÿ-les-Roses</option>
+          <option value="Orly">Orly</option>
+          <option value="Rungis">Rungis</option>
+          <option value="Thiais">Thiais</option>
+          <option value="Villejuif">Villejuif</option>
+        </select><span data-icon="down"></span></label>
         <label><span data-icon="sort"></span><select id="sort" aria-label="Trier les annonces"><option value="price">Prix croissant</option><option value="high">Prix décroissant</option><option value="size">Surface décroissante</option><option value="date">Plus récentes</option></select><span data-icon="down"></span></label>
       </div>
     </div>
     <section class="grid" id="grid" aria-label="Logements" aria-busy="true"></section>
     <noscript>Activez JavaScript pour consulter les annonces.</noscript>
-    <footer><span id="date"></span><span>Disponibilité et conditions à confirmer auprès du bailleur.</span></footer>
+    <footer><span id="date"></span><a href="https://github.com/yannickD-cmd/T3-search/blob/main/docs/recette.md" target="_blank" rel="noopener noreferrer">Couverture partielle · 22 sites intégrés sur 59 ↗</a><span>Disponibilité et conditions à confirmer auprès du bailleur.</span></footer>
   </main>
   <dialog id="modal" aria-labelledby="modal-title">
     <button class="circle close" aria-label="Fermer" autofocus><span data-icon="close"></span></button>

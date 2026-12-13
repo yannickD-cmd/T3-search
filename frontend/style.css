@@ -78,6 +78,7 @@ dialog{position:fixed;max-height:90dvh;max-width:min(93vw,610px);width:100%;bord
 dialog::backdrop{background:#0b211b80;backdrop-filter:blur(3px)}
 #body{max-height:90dvh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
 .panel h2{padding-right:38px}
+.caution{color:#745420;font-size:13px;line-height:1.45;margin-top:12px}
 body:has(dialog[open]){overflow:hidden}
 .dialogPhoto{aspect-ratio:2}
 .dialogPhoto img{cursor:zoom-in}

@@ -1,5 +1,20 @@
 # Recette locale du 13 décembre 2026 · Europe/Paris
 
+## Contrôle complémentaire du 13 décembre au soir
+
+Le plafond est passé à 1 300 € CC et la surface minimale à 45 m². Le premier échantillon de trois fiches par recherche laissait de côté des T3, y compris chez in’li. Les commandes suivantes permettent de refaire les deux contrôles avec les critères actuels.
+
+```sh
+python run.py --sites inli cdc_habitat bienici orpi le_site_immo paruvendu credit_agricole --pages 2 --limit 10 --sqlite --replay --out out/communes45
+python run.py --sites inli lodgis --pages 3 --limit 12 --sqlite --replay --out out/communes1300
+```
+
+Le premier passage a lu 99 fiches, le second 20, avec recouvrement. Les deux relectures ont produit zéro nouvel événement. Un contrôle dans Chrome a relevé 70 liens sur les trois pages départementales in’li. Neuf T3 ont été retenus sur ce site, six à Fresnes et trois à L’Haÿ-les-Roses. In’li indiquait un T4 à Villejuif. Les deux pistes à Villejuif proviennent de Lodgis et du Site Immo. La première a une durée limitée et la seconde date de 2024.
+
+Après rapprochement des offres et mise à jour des fiches candidates dans Supabase, le site affichait 16 logements sur cinq communes. Une référence Century 21 à Orly présentait trois surfaces différentes. Elle conserve ses trois liens et un avertissement. Les données de ce contrôle ponctuel ne garantissent pas la disponibilité. Les résultats des passages précédents ci-dessous conservent leurs seuils historiques.
+
+## Pilote initial
+
 Le kit historique du 11 décembre reste inchangé dans `collecte.py`, `pilote.json`, `sources-t3-59.csv` et `test.txt`. Dans un répertoire propre, la commande `python collecte.py --test` a extrait **145 liens**, puis zéro nouveau lien à la relecture. Bien’ici a renvoyé zéro lien HTTP, ce qui déclenche le diagnostic attendu. Chromium isolé a affiché 28 liens distincts sur la première page.
 
 ## Validation des deux lots

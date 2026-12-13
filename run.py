@@ -19,8 +19,8 @@ def positive(value):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--sites', nargs='+', choices=sorted(m.__name__.split('.')[1] for m in SITES.values()))
-    parser.add_argument('--pages', type=positive, default=2)
-    parser.add_argument('--limit', type=positive, default=8, help='Fiches par URL de recherche')
+    parser.add_argument('--pages', type=positive, default=3)
+    parser.add_argument('--limit', type=positive, default=12, help='Fiches par URL de recherche')
     parser.add_argument('--http-only', action='store_true')
     parser.add_argument('--main-only', action='store_true')
     parser.add_argument('--out', type=Path, default=Path('out/veille'))

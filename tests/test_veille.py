@@ -18,6 +18,8 @@ from sites.cdc_habitat import scraper as cdc
 from sites.bienici import scraper as bienici
 from sites.square_habitat import scraper as square
 from sites.paruvendu import scraper as paruvendu
+from sites.le_site_immo import scraper as lesite
+from sites.lodgis import scraper as lodgis
 from sites.century_21_aars_immo import scraper as aars
 from veille.registry import entries, ROOT
 from veille.http import check, clean, Client, Incident
@@ -48,11 +50,19 @@ class Cases(unittest.TestCase):
         self.assertTrue(set(SITES) <= {s for s, _ in ids})
 
     def test_budget(self):
-        for inputs, expected in [({}, YES), ({'cc': 120001}, NO), ({'mandatory': 1}, NO),
+        for inputs, expected in [({}, YES), ({'cc': 120001}, YES), ({'cc': 130000}, YES),
+                                 ({'cc': 130001}, NO), ({'mandatory': 10000}, YES), ({'mandatory': 10001}, NO),
                                  ({'cc': None, 'hc': 119000}, UNKNOWN),
-                                 ({'cc': None, 'hc': 121000}, NO),
+                                 ({'cc': None, 'hc': 130001}, NO),
                                  ({'cc': None, 'hc': 110000, 'charges': 10000}, YES)]:
             self.assertEqual(assess(dict(DATA, **inputs))['criteria']['budget'][0], expected)
+        old_budget = dict(CONFIG, budget=120000)
+        self.assertEqual(assess(DATA, old_budget)['criteria']['budget'][0], YES)
+        self.assertEqual(assess(dict(DATA, cc=120001), old_budget)['criteria']['budget'][0], NO)
+        above = dict(DATA, cc=142900, hc=112500, charges=24500, parking_cc=6000)
+        self.assertEqual(assess(above)['status'], NO)
+        rounded = dict(DATA, cc=102700, hc=80800, charges=21800)
+        self.assertEqual(assess(rounded)['criteria']['budget'][0], UNKNOWN)
         self.assertEqual(assess(dict(DATA, beds=None))['status'], UNKNOWN)
         self.assertEqual(assess(dict(DATA, postal='94000'))['status'], NO)
         self.assertEqual(assess(dict(DATA, excluded='colocation uniquement'))['status'], NO)
@@ -92,16 +102,37 @@ class Cases(unittest.TestCase):
 
     def test_cdc_price_and_location(self):
         s = soup('<title>Location appartement</title><h1>3 pièces - 1er étage - 62m²</h1>'
-                 '1199,99 € 2 RUE DU TEST - THIAIS (94320) Ref : A-42 '
-                 'Loyer charges comprises 1199,99 € / mois Parking obligatoire en sus 15 € par mois')
+                 '1299,99 € 2 RUE DU TEST - THIAIS (94320) Ref : A-42 '
+                 'Loyer charges comprises 1299,99 € / mois Parking obligatoire en sus 15 € par mois')
         d = cdc.detail(s, LINK)
-        self.assertEqual((d['cc'], d['postal'], d['ref'], d['mandatory']), (119999, '94320', 'A-42', 1500))
+        self.assertEqual((d['cc'], d['postal'], d['ref'], d['mandatory']), (129999, '94320', 'A-42', 1500))
         self.assertEqual(assess(d)['status'], NO)
 
     def test_reference_before_price(self):
         page = soup('Thiais (94320) <h1>Appartement F2 à louer 2 pièces</h1>'
                     'Ref : 27866 975,88 € par mois charges comprises')
         self.assertEqual(aars.detail(page, LINK)['cc'], 97588)
+
+    def test_shared_agency_ref(self):
+        body = ('Réf. 27892 APPARTEMENT <h1>Appartement 3 pièces</h1> Orly (94310) '
+                '1 207 € / mois charges comprises sur le site century21.fr')
+        self.assertNotIn('shared_ref', lesite.detail(soup(body), LINK))
+        agency = lesite.detail(soup(body + ' C2 Century 21 Thiais'), LINK)
+        self.assertEqual(agency['shared_ref'], 'century21:202_761_27892')
+
+    def test_villejuif_conditions(self):
+        page = soup('<h1>Appartement 3 pièces</h1> Villejuif (94800) 1 300 € / mois charges comprises '
+                    'seuls frais 290 € sur dossier complet Annonce publiée le 16 octobre 2024')
+        d = lesite.detail(page, LINK)
+        self.assertEqual((d['fees'], assess(d)['total']), (29000, 130000))
+        self.assertIn('2024', d['availability'])
+        page = soup('<title>58 m²</title><h1>Appartement 2 chambres Villejuif (94800)</h1>'
+                    '1 300 € /mois (Charges comprises) Disponible à partir du 31-12-2026 '
+                    'Durée de location : min 1 mois max 12 mois Ménage inclus Garage Ordinateur')
+        d = lodgis.detail(page, 'https://www.lodgis.com/LPA20473-test')
+        self.assertEqual(d['lease'], 'min 1 mois max 12 mois')
+        self.assertIn('31-12-2026', d['availability'])
+        self.assertIsNone(d['parking'])
 
     def test_workflow_lists_all_sites(self):
         doc = yaml.safe_load((ROOT / '.github/workflows/veille.yml').read_text('utf8'))
@@ -198,7 +229,7 @@ class History(unittest.TestCase):
         self.assertFalse(self.record(a, b))
 
     def test_evidence_and_budget_crossing(self):
-        a = dict(DATA, cc=128000, address='3 rue A', floor='1er', photo='https://test/img')
+        a = dict(DATA, cc=138000, address='3 rue A', floor='1er', photo='https://test/img')
         b = dict(a, site='Orpi', url='https://www.orpi.com/id')
         self.assertEqual(self.record(a, b), [])
         a['cc'] = b['cc'] = 120000

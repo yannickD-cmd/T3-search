@@ -102,6 +102,7 @@ function specs(d) {
   const parts = []
   parts.push(['expand',d.area > 0 ? format.format(d.area) + ' m²' : 'Surface à vérifier'])
   if (d.beds) parts.push(['bed',d.beds + (d.beds > 1 ? ' chambres' : ' chambre')])
+  else parts.push(['bed','Chambres à vérifier'])
   if (d.furnished && /^meublé$/i.test(d.furnished)) parts.push(['sofa','Meublé'])
   else if (d.parking?.startsWith('inclus')) parts.push(['parking','Parking'])
   else if (d.floor) parts.push(['level', d.floor])
@@ -167,7 +168,13 @@ function card(d) {
   const actions = el('div','actions',
     button('link','Conditions et pièces à fournir pour ' + d.town,()=>details(d,0,true),icon('doc'),'Conditions & pièces'),
     link('Voir l’annonce',d.url))
-  return el('article','card',media,el('div','info',price(d),place,specs(d),actions))
+  const checks = []
+  if (!d.rooms) checks.push('Nombre de pièces à vérifier')
+  if (d.lease) checks.push(d.lease)
+  if (d.available) checks.push(d.available)
+  if (new Set(d.offers.map(o=>o.area).filter(Boolean)).size>1) checks.push('Surface à vérifier selon la source')
+  const note = checks.length ? [el('p','caution',checks.join(' · '))] : []
+  return el('article','card',media,el('div','info',price(d),place,specs(d),...note,actions))
 }
 function section(title,...parts) {
   return el('section','',el('h3','',title),...parts)
@@ -205,6 +212,13 @@ function checklist() {
 function details(d, index=0, application=false) {
   const panel = el('div','panel',title([d.town,d.district].filter(Boolean).join(' · ')),price(d),specs(d))
   const features = [d.floor,d.parking && 'Parking '+d.parking,d.lease,d.available].filter(Boolean)
+  if (!d.rooms) features.push('Nombre de pièces à vérifier')
+  if (new Set(d.offers.map(o=>o.area).filter(Boolean)).size>1) {
+    features.push('Surfaces divergentes — '+d.offers.filter(o=>o.area).map(o=>formatSource(o.source)+' '+format.format(o.area)+' m²').join(', '))
+  }
+  if (d.hc != null && d.charges != null && d.cc != null && d.cc !== d.hc+d.charges+(d.parkingCC||0)) {
+    features.push('Le détail des charges ne correspond pas au total publié. Montant à vérifier.')
+  }
   const costs = []
   for (const [key,label] of [['hc','Loyer hors charges'],['charges','Charges'],['parkingCC','Stationnement déjà inclus'],
      ['mandatory','Suppléments inclus dans le total'],['deposit','Dépôt de garantie'],['fees','Honoraires']]) {
@@ -252,7 +266,13 @@ function render() {
   $('#saved').setAttribute('aria-pressed',String(onlySaved))
   $('#heading').textContent = onlySaved ? 'Mes favoris' : 'Appartements T3'
   const town = $('#town').value
-  const rows = listings.filter(x => (!onlySaved || saved.has(x.id)) && (!town || town===x.town))
+  const selection = listings.filter(x => !onlySaved || saved.has(x.id))
+  for (const option of $('#town').options) {
+    if (!option.value) continue
+    const total = selection.filter(x => x.town === option.value).length
+    option.textContent = option.value + ' (' + total + ')'
+  }
+  const rows = selection.filter(x => !town || town===x.town)
   const sort = $('#sort').value
   const rank = d => {
     if (sort==='size') return -(d.area??0)
@@ -263,7 +283,10 @@ function render() {
   $('#result').textContent = rows.length + ' annonce'+(rows.length===1?'':'s')
   grid.replaceChildren(...rows.map(card))
   if (!rows.length) {
-    if (town) empty('Aucun résultat','Aucune annonce pour cette sélection.','Toutes les villes',()=>{$('#town').value='';render()})
+    if (town) empty(onlySaved ? 'Aucun favori à '+town : 'Aucune annonce retenue à '+town,
+      onlySaved ? 'Vous pouvez enregistrer un logement en touchant le cœur.' :
+        'Aucune fiche consultée dans cette commune ne correspond aux critères actuels. La recherche ne couvre encore qu’une partie des offres.',
+      'Toutes les villes',()=>{$('#town').value='';render()})
     else if (onlySaved) empty('Aucun favori','Touchez le cœur sur une annonce pour la retrouver ici.','Voir les annonces',()=>switchTab(false))
     else empty('Aucune annonce pour le moment','Revenez après la prochaine collecte.','Actualiser',load)
   }
@@ -282,8 +305,6 @@ async function load() {
     if (!response.ok) throw new Error()
     const feed = await response.json()
     listings = feed.listings.map(normalize).filter(Boolean)
-    const cities = [...new Set(listings.map(d => d.town))].sort((a,b)=>a.localeCompare(b,'fr'))
-    $('#town').replaceChildren(new Option('Toutes les villes',''),...cities.map(c=>new Option(c,c)))
     $('#date').textContent = 'Dernière collecte le '+when(feed.updated_at)
     ready = true
     render()

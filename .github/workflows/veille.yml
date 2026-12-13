@@ -10,7 +10,7 @@ on:
       limit:
         description: Fiches par recherche
         type: number
-        default: 3
+        default: 12
   # Après validation et configuration du secret, décommenter les trois lignes.
   # schedule:
   #   - cron: '0 7 * * *'
@@ -39,7 +39,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SITE: ${{ inputs.site || 'tous' }}
-          LIMIT: ${{ inputs.limit || 8 }}
+          LIMIT: ${{ inputs.limit || 12 }}
         run: |
           args=()
           if [[ "$SITE" != tous ]]; then args=(--sites "$SITE"); fi

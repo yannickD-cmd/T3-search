@@ -32,7 +32,12 @@ def assess(d, config=CONFIG):
         total += extra
     floor = max(hc or 0, d.get('published') or 0) + extra
     conflict = cc is not None and (floor > total or computed is not None and cc != computed)
-    if conflict:
+    if total is not None and total > config['budget']:
+        reason = f'{total / 100:.2f} € CC'
+        if conflict:
+            reason += ' · montants publiés incohérents'
+        add('budget', total, False, reason)
+    elif conflict:
         criteria['budget'] = [UNKNOWN, 'montants publiés incohérents']
     elif total is None and floor <= config['budget']:
         criteria['budget'] = [UNKNOWN, 'charges ou loyer manquants']

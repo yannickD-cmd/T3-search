@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright
+from veille.extract import CONFIG
 
 
 ROOT = Path(__file__).resolve().parents[1] / 'frontend'
@@ -42,10 +43,19 @@ with sync_playwright() as playwright:
     cards.first.wait_for()
     assert cards.count() == 2
     assert '45 m² min.' in page.locator('.intro').inner_text()
+    assert '1 300 € CC max.' in page.locator('.intro').inner_text()
     assert '45 m²' in cards.first.inner_text()
     assert 'Surface à vérifier' in cards.last.inner_text()
     assert 'hors charges' in cards.last.inner_text()
     assert 'Photo indisponible' in cards.last.inner_text()
+    towns = page.locator('#town option').evaluate_all('(options) => options.map(o => o.value)')
+    assert set(towns[1:]) == set(CONFIG['towns'].values())
+    assert 'Thiais (1)' in page.locator('#town').inner_text()
+    assert 'Villejuif (0)' in page.locator('#town').inner_text()
+    page.locator('#town').select_option('Villejuif')
+    assert 'Aucune annonce retenue à Villejuif' in page.locator('.empty').inner_text()
+    page.locator('.empty button').click()
+    assert cards.count() == 2
     cards.first.locator('.heart').click()
     page.reload()
     cards.first.wait_for()
