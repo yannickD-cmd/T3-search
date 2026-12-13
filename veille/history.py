@@ -53,9 +53,11 @@ def change(old, new):
     if before['status'] != YES and after['status'] == YES:
         return 'Offre confirmée'
     previous = {d['url']: d for d in old}
+    if a != b and after['url'] in previous and previous[after['url']]['total'] != b:
+        return 'Loyer modifié'
     for d in new:
         prev = previous.get(d['url'])
-        if prev and any(prev.get(k) != d.get(k) for k in ('dossier', 'availability', 'beds', 'parking', 'total', 'address')):
+        if prev and any(prev.get(k) != d.get(k) for k in ('dossier', 'availability', 'beds', 'parking', 'address')):
             return 'Fiche modifiée'
 
 

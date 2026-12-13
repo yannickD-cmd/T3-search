@@ -170,6 +170,16 @@ class History(unittest.TestCase):
         a['cc'] = b['cc'] = 120000
         self.assertEqual([x['kind'] for x in self.record(a, b)], ['Entrée dans le budget'])
 
+    def test_delayed_cross_post(self):
+        a = dict(DATA, shared_ref='agency:1')
+        b = dict(a, site='Orpi', url='https://www.orpi.com/id')
+        self.record(a, b)
+        first = self.record(dict(a, cc=110000))
+        self.assertIn('Baisse', first[0]['kind'])
+        self.assertTrue(first[0]['listing']['differences'])
+        self.assertEqual(self.record(dict(b, cc=110000)), [])
+        self.assertEqual(self.store.sql('select count(*) from versions').fetchone()[0], 4)
+
     def test_partial_and_withdrawal(self):
         self.record(DATA)
         bad = dict(STATE, status='erreur', details=0, reason='Timeout')
