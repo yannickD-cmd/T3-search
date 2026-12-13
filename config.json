@@ -10,6 +10,7 @@
     "94800": "Villejuif"
   },
   "budget": 120000,
+  "min_area_m2": 45,
   "school": "Geneviève de Gaulle-Anthonioz, L’Haÿ-les-Roses",
   "timezone": "Europe/Paris",
   "times": [

@@ -17,6 +17,12 @@ def assess(d, config=CONFIG):
     add('logement', excluded or kind or None, not excluded and kind == 'appartement', excluded or kind)
     add('pièces', d.get('rooms'), d.get('rooms') == 3, str(d.get('rooms')))
     add('chambres', d.get('beds'), d.get('beds') == 2, str(d.get('beds')))
+    area = d.get('area')
+    minimum = config['min_area_m2']
+    if area is not None and area > 0:
+        add('surface', area, area >= minimum, f'{area:g} m² (minimum {minimum:g} m²)')
+    else:
+        add('surface', None, False, '')
 
     cc, hc, charges = (d.get(k) for k in ('cc', 'hc', 'charges'))
     extra = d.get('mandatory', 0)
@@ -53,7 +59,7 @@ def assess(d, config=CONFIG):
         coverage['quartier'] = 1
     if any(v.lower() == 'ligne 14' for v in d.get('observations', [])):
         coverage['ligne14'] = 1
-    if total and d.get('area') and criteria['budget'][0] == YES:
+    if total and criteria['surface'][0] == YES and criteria['budget'][0] == YES:
         coverage['surface_prix'] = min(1, d['area'] * 2000 / total)
     weights = config['weights']
     possible = sum(weights[k] for k in coverage)

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1] / 'frontend'
 URL = 'https://t3.test/'
-FIRST = dict(source='Agence', town='Thiais', rent=120000, url=URL+'offer',
+FIRST = dict(source='Agence', town='Thiais', rent=120000, area=45, url=URL+'offer',
              seen='2026-12-13T10:00:00Z', photos=[URL+'icon.svg?1', URL+'icon.svg?2'],
              conditions=dict(pieces='Attestation employeur', garant='Garantie à vérifier'))
 SECOND = dict(source='Autre', town='Orly', hc=83000, url=URL+'second', seen=FIRST['seen'])
@@ -41,6 +41,9 @@ with sync_playwright() as playwright:
     cards = page.locator('.card')
     cards.first.wait_for()
     assert cards.count() == 2
+    assert '45 m² min.' in page.locator('.intro').inner_text()
+    assert '45 m²' in cards.first.inner_text()
+    assert 'Surface à vérifier' in cards.last.inner_text()
     assert 'hors charges' in cards.last.inner_text()
     assert 'Photo indisponible' in cards.last.inner_text()
     cards.first.locator('.heart').click()

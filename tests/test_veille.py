@@ -57,6 +57,14 @@ class Cases(unittest.TestCase):
         self.assertEqual(assess(dict(DATA, postal='94000'))['status'], NO)
         self.assertEqual(assess(dict(DATA, excluded='colocation uniquement'))['status'], NO)
 
+    def test_minimum_area(self):
+        for area, expected in [(44.99, NO), (45, YES), (45.01, YES), (None, UNKNOWN), (0, UNKNOWN)]:
+            with self.subTest(area=area):
+                result = assess(dict(DATA, area=area))
+                self.assertEqual(result['criteria']['surface'][0], expected)
+                self.assertEqual(result['status'] == NO, expected == NO)
+        self.assertEqual(assess(DATA, dict(CONFIG, min_area_m2=61))['status'], NO)
+
     def test_commute(self):
         routes = [dict(peak=True, minutes=m) for m in (30, 31)]
         cfg = dict(CONFIG, confirmed=True)
@@ -171,6 +179,11 @@ class History(unittest.TestCase):
         self.store.db.close()
         self.store = Store(self.path)
         self.assertEqual(self.record(*items), [])
+
+    def test_area_crossing(self):
+        self.assertEqual(self.record(dict(DATA, area=44.99)), [])
+        self.assertEqual(len(self.record(dict(DATA, area=45))), 1)
+        self.assertEqual(self.record(dict(DATA, area=45)), [])
 
     def test_shared_and_lower(self):
         a = dict(DATA, shared_ref='agency:1')

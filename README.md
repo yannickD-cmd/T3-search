@@ -4,6 +4,8 @@ Pilote du 13 décembre 2026. **22 adaptateurs sur 59 sites**. Les 37 autres site
 
 ## [Consulter les annonces sur Mon T3](https://mon-t3-94.vercel.app)
 
+La veille retient les T3 de **45 m² minimum**, jusqu’à **1 200 € charges comprises**. Les logements de surface inconnue restent visibles avec la mention « Surface à vérifier ». Le seuil est défini par `min_area_m2` dans `config.json` et affiché dans `frontend/index.html`.
+
 Les fiches publiques présentent les logements repérés, y compris les pistes à vérifier. Cliquez sur la photo pour parcourir la galerie et sur **Conditions & pièces** pour consulter les informations du bailleur et ouvrir les annonces d’origine. Les indications générales proviennent des guides [in’li](https://www.inli.fr/___aide-conseils) et [DossierFacile](https://aide.dossierfacile.logement.gouv.fr/fr/article/liste-des-documents-a-fournir-scnv25/). Les favoris et les cases de **Mon dossier** restent dans le navigateur. Aucun justificatif n’est envoyé.
 
 La [migration du flux](supabase/migrations/20261213205805_t3_listing_feed.sql) s’applique après les deux migrations de la veille. À chaque collecte PostgreSQL validée, elle actualise une ligne publique dans `public.t3_listing_feed`. Seuls les champs sélectionnés y figurent. Le rôle anonyme peut la lire. L’historique reste dans le schéma privé. Les photos proviennent des sites d’origine et peuvent expirer. La date de dernière observation figure sur chaque fiche.

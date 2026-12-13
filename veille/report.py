@@ -44,6 +44,7 @@ def write(folder, run, pairs, events, label):
     count = len(set(s['site'] for s in usable))
     day = datetime.fromisoformat(states[0]['at']).astimezone(ZoneInfo(CONFIG['timezone'])).date()
     lines = [f"# Veille T3 · {label} · {day}",
+             f"Surface minimale — {CONFIG['min_area_m2']:g} m²",
              f"École provisoire — {CONFIG['school']} · {CONFIG['timezone']}"]
     for title, status in (('Offres confirmées et changements', YES), ('Pistes à vérifier', UNKNOWN)):
         section = [listing(e) for e in events if e['listing']['status'] == status]

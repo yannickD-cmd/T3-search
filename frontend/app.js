@@ -100,7 +100,7 @@ function price(d) {
 }
 function specs(d) {
   const parts = []
-  if (d.area) parts.push(['expand',format.format(d.area) + ' m²'])
+  parts.push(['expand',d.area > 0 ? format.format(d.area) + ' m²' : 'Surface à vérifier'])
   if (d.beds) parts.push(['bed',d.beds + (d.beds > 1 ? ' chambres' : ' chambre')])
   if (d.furnished && /^meublé$/i.test(d.furnished)) parts.push(['sofa','Meublé'])
   else if (d.parking?.startsWith('inclus')) parts.push(['parking','Parking'])

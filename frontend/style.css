@@ -27,6 +27,7 @@ nav [aria-pressed=true]:after{content:'';position:absolute;bottom:-1px;width:100
 h1,h2{font:400 46px/1.12 Serif,Georgia,serif;letter-spacing:-1.6px}
 .meta{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:15px;margin-top:12px}
 .meta svg{width:17px;color:var(--green)}
+.region{display:inline-flex;align-items:center;gap:6px}
 .dot{font-weight:700;color:#88918b}
 .filters{display:flex;gap:12px}
 .filters label{position:relative;display:flex;align-items:center;border:1px solid #d9ded7;background:white;border-radius:11px}
@@ -117,6 +118,11 @@ h3{font-size:17px;margin-bottom:8px}
   h1{font-size:35px}.meta{gap:6px;font-size:13px}.meta svg{width:15px}
   .info{padding:17px 18px}.panel{padding:24px 20px}.panel h2{font-size:28px}
   .actions{margin-top:16px;padding-top:13px}.price{font-size:25px}
+}
+@media(max-width:450px){
+  .intro .meta{flex-wrap:wrap}
+  .region{width:100%}
+  .region+.dot{display:none}
 }
 @media(max-width:370px){
   .filters span:first-child{display:none}.filters select{padding-left:9px}.info{padding:13px}.link,.cta{font-size:12px;gap:4px}.cta{padding:8px}.meta{font-size:12px;gap:4px}
