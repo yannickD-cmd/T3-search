@@ -140,8 +140,9 @@ def extract_detail(site, client, direct, modes, state, label):
 def scan(row, site, client, pages, limit, browser, cache, recent=None, chromium_only=False, deadline=None):
     js = browser and (chromium_only or getattr(site, 'BROWSER', False))
     modes = (True,) if js else (False, True) if browser else (False,)
+    engine = 'chrome' if getattr(client, 'channel', None) == 'chrome' else 'chromium'
     state = dict(index=row['index'], site=row['site'], url=row['url'], at=stamp(),
-                 mode='chromium' if js else 'http+chromium' if browser else 'http',
+                 mode=engine if js else 'http+' + engine if browser else 'http',
                  status='non_integre', pages=0, browser_attempts=0, browser_pages=0, browser_details=0, attempted=[],
                  links=[], details=0, incidents=[], reason='Adaptateur à valider', more=False)
     if not site:

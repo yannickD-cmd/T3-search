@@ -61,7 +61,10 @@ def check(status, url, soup):
 
 
 class Client:
-    def __init__(self, pause=1.2, deadline=None):
+    def __init__(self, pause=1.2, deadline=None, *, channel=None):
+        if channel not in (None, 'chrome'):
+            raise ValueError('Canal de navigateur inconnu')
+        self.channel = channel
         self.session = requests.Session()
         self.session.headers.update({'User-Agent': USER_AGENT})
         self.rules = {}
@@ -110,7 +113,7 @@ class Client:
                 os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', str(local_browsers))
             self.engine = sync_playwright().start()
         if not self.browser:
-            self.browser = self.engine.chromium.launch()
+            self.browser = self.engine.chromium.launch(channel=self.channel)
         if not self.context:
             self.context = self.browser.new_context(locale='fr-FR', service_workers='block')
         return self.context.new_page()
