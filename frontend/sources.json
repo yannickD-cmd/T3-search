@@ -14,7 +14,8 @@
           "url": "https://www.acceslogement.fr/annonce/location/appartement/val-de-marne-94-g458"
         }
       ],
-      "browserAttempts": 0
+      "browserAttempts": 0,
+      "browser": "Google Chrome"
     },
     {
       "name": "Action Logement – intermédiaire et privé",
@@ -29,7 +30,8 @@
           "url": "https://logement-actionlogement.fr/search"
         }
       ],
-      "browserAttempts": 0
+      "browserAttempts": 0,
+      "browser": "Google Chrome"
     },
     {
       "name": "AL’in",
@@ -114,7 +116,8 @@
           "url": "https://offres.batigere.fr/"
         }
       ],
-      "browserAttempts": 0
+      "browserAttempts": 0,
+      "browser": "Google Chrome"
     },
     {
       "name": "Bien'ici",
@@ -289,7 +292,8 @@
           "url": "https://immobilier.lefigaro.fr/annonces/immobilier-location-bien-val%2Bde%2Bmarne.html"
         }
       ],
-      "browserAttempts": 0
+      "browserAttempts": 0,
+      "browser": "Google Chrome"
     },
     {
       "name": "FNAIM",
@@ -310,7 +314,7 @@
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "HTTP 403 ou contrôle d’accès",
+      "reason": "HTTP 403 sur la page demandée",
       "partial": true,
       "searches": [
         {
@@ -318,7 +322,8 @@
           "url": "https://gensdeconfiance.com/fr/ui/results?category=realestate__rent&lat=48.791000&lon=2.320000&radius=5&types=offering"
         }
       ],
-      "browserAttempts": 1
+      "browserAttempts": 1,
+      "browser": "Google Chrome"
     },
     {
       "name": "Guy Hoquet",
@@ -395,7 +400,7 @@
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "HTTP 403 ou contrôle d’accès",
+      "reason": "HTTP 403 sur la page demandée",
       "partial": true,
       "searches": [
         {
@@ -403,7 +408,8 @@
           "url": "https://annonces.imodirect.com/annonces"
         }
       ],
-      "browserAttempts": 1
+      "browserAttempts": 1,
+      "browser": "Google Chrome"
     },
     {
       "name": "in’li",
@@ -482,7 +488,7 @@
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "HTTP 403 ou contrôle d’accès · Collecte suspendue après blocage du site",
+      "reason": "HTTP 403 sur la page demandée · Collecte suspendue après blocage du site",
       "partial": true,
       "searches": [
         {
@@ -498,7 +504,8 @@
           "url": "https://www.leboncoin.fr/cl/locations/cp_orly"
         }
       ],
-      "browserAttempts": 1
+      "browserAttempts": 1,
+      "browser": "Google Chrome"
     },
     {
       "name": "LocService",
@@ -591,7 +598,8 @@
           "url": "https://www.logic-immo.com/recherche-immo/location/appartement/piece-3/ile-de-france/l-hay-les-roses-94240/ad08fr36691"
         }
       ],
-      "browserAttempts": 0
+      "browserAttempts": 0,
+      "browser": "Google Chrome"
     },
     {
       "name": "LogiRep",
@@ -644,7 +652,7 @@
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "HTTP 403 ou contrôle d’accès",
+      "reason": "HTTP 403 sur la page demandée",
       "partial": true,
       "searches": [
         {
@@ -652,7 +660,8 @@
           "url": "https://www.meilleursagents.com/annonces/location/val-de-marne-94/appartement/3-pieces/"
         }
       ],
-      "browserAttempts": 1
+      "browserAttempts": 1,
+      "browser": "Google Chrome"
     },
     {
       "name": "Montoit Immobilier",
@@ -779,7 +788,7 @@
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "Vérification anti-robot (Challenge Validation)",
+      "reason": "Vérification anti-robot",
       "partial": true,
       "searches": [
         {
@@ -787,7 +796,8 @@
           "url": "https://www.ouestfrance-immo.com/immobilier/location/appartement-3-pieces/val-de-marne-94/"
         }
       ],
-      "browserAttempts": 1
+      "browserAttempts": 1,
+      "browser": "Google Chrome"
     },
     {
       "name": "PAP",
@@ -838,7 +848,8 @@
           "url": "https://www.petraimmobilier.com/annonces/transaction/location.html"
         }
       ],
-      "browserAttempts": 0
+      "browserAttempts": 0,
+      "browser": "Google Chrome"
     },
     {
       "name": "Polylogis Immo",
@@ -863,7 +874,7 @@
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "HTTP 403 ou contrôle d’accès · Collecte suspendue après blocage du site",
+      "reason": "HTTP 403 sur la page demandée · Collecte suspendue après blocage du site",
       "partial": true,
       "searches": [
         {
@@ -895,7 +906,8 @@
           "url": "https://www.seloger.com/recherche/location/appartement/particulier/piece-3/ile-de-france/val-de-marne-94/ad06fr95"
         }
       ],
-      "browserAttempts": 1
+      "browserAttempts": 1,
+      "browser": "Google Chrome"
     },
     {
       "name": "Seqens",
@@ -988,7 +1000,8 @@
           "url": "https://www.valma-immobilier.fr/annonces/transaction/location.html"
         }
       ],
-      "browserAttempts": 0
+      "browserAttempts": 0,
+      "browser": "Google Chrome"
     },
     {
       "name": "Valophis / Expansiel",
@@ -1009,7 +1022,7 @@
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "HTTP 403 ou contrôle d’accès",
+      "reason": "HTTP 403 sur la page demandée",
       "partial": true,
       "searches": [
         {
@@ -1017,14 +1030,15 @@
           "url": "https://www.vilogia.fr/louer-logement"
         }
       ],
-      "browserAttempts": 1
+      "browserAttempts": 1,
+      "browser": "Google Chrome"
     },
     {
       "name": "À Vendre À Louer",
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "HTTP 403 ou contrôle d’accès",
+      "reason": "HTTP 403 sur la page demandée",
       "partial": true,
       "searches": [
         {
@@ -1032,7 +1046,8 @@
           "url": "https://www.avendrealouer.fr/location/appartement/val-de-marne/thiais-94320/loc-4-94073"
         }
       ],
-      "browserAttempts": 1
+      "browserAttempts": 1,
+      "browser": "Google Chrome"
     }
   ]
 }

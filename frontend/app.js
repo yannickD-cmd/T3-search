@@ -344,10 +344,10 @@ async function directory() {
     const rows = sources.map(s => {
       const state = s.read ? `${s.read} fiche${s.read > 1 ? 's' : ''}${s.partial ? ' · partiel' : ''}` : statusNames[s.status] || 'À vérifier'
       const row = el('details','sourceRow',el('summary','',s.name,el('small',s.read ? 'read' : '',state)))
-      if (s.status === 'acces_bloque' && s.browserAttempts != null) {
+      if (s.status === 'acces_bloque' && s.browser && s.browserAttempts != null) {
         row.append(el('p','note',s.browserAttempts
-          ? 'Chromium a tenté d’ouvrir la recherche. Le site a refusé la consultation automatique.'
-          : 'La collecte s’est arrêtée avant la recherche, lors de la lecture des règles d’accès du site.'))
+          ? s.browser + ' a tenté d’ouvrir la recherche. Le site a refusé la consultation automatique.'
+          : s.browser + ' a dû s’arrêter avant la recherche, lors de la lecture des règles d’accès du site.'))
       }
       if (s.reason) row.append(el('p','note',s.reason))
       if (s.terms && valid(s.terms)) row.append(link('Conditions du site',s.terms,'guide'))

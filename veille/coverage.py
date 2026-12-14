@@ -61,8 +61,9 @@ def build(paths):
             links[s['url']] = label
             rows.append(dict(id=s['index'], site=name, zone=label, registre=row['url_recherche'], recherche=s['url'],
                              date_utc=s['at'], mode=s['mode'], statut=s['status'], pages=s['pages'],
-                             essais_recherche_chromium=s.get('browser_attempts', ''),
-                             pages_chromium=s.get('browser_pages', 0), essais_fiches_chromium=s.get('browser_details', 0),
+                             version_navigateur=s.get('browser_version', ''),
+                             essais_recherche_navigateur=s.get('browser_attempts', ''),
+                             pages_navigateur=s.get('browser_pages', 0), essais_fiches_navigateur=s.get('browser_details', 0),
                              liens=len(s['links']), lectures=s['details'], limite=int(s['more']),
                              raison=s['reason'].replace('ValueError', 'Champs de fiche non reconnus')))
         terms = getattr(SITES[name], 'TERMS', None)
@@ -73,6 +74,10 @@ def build(paths):
                               searches=[dict(label=v, url=k) for k, v in links.items()]))
         if all('browser_attempts' in s for s in searches):
             directory[-1]['browserAttempts'] = sum(s['browser_attempts'] for s in searches)
+            if all(s['mode'] == 'chrome' for s in searches):
+                directory[-1]['browser'] = 'Google Chrome'
+            elif all('chromium' in s['mode'] for s in searches):
+                directory[-1]['browser'] = 'Chromium'
     day = datetime.fromisoformat(max(r['date_utc'] for r in rows)).astimezone(ZoneInfo('Europe/Paris')).date()
     return rows, dict(date=day.isoformat(), sources=directory)
 

@@ -70,7 +70,7 @@ with sync_playwright() as playwright:
     directory = json.loads((ROOT / 'sources.json').read_text('utf8'))
     for source in directory['sources']:
         if source['name'] in ('Leboncoin', 'Figaro Immobilier'):
-            source.update(status='acces_bloque', browserAttempts=int(source['name']=='Leboncoin'), read=0)
+            source.update(status='acces_bloque', browser='Google Chrome', browserAttempts=int(source['name']=='Leboncoin'), read=0)
     page.route('**/sources.json', lambda route: route.fulfill(json=directory))
     page.locator('#coverage').click()
     page.locator('.sourceRow').first.wait_for()
@@ -84,7 +84,7 @@ with sync_playwright() as playwright:
     page.locator('.sourceRow:visible summary').click()
     assert 'Consultation manuelle' in page.locator('dialog').inner_text()
     assert page.locator('#body').evaluate('n => n.scrollWidth <= n.clientWidth')
-    for portal, message in [('Leboncoin', 'Chromium a tenté'), ('Figaro', 'avant la recherche')]:
+    for portal, message in [('Leboncoin', 'Google Chrome a tenté'), ('Figaro', 'avant la recherche')]:
         page.locator('dialog input').fill(portal)
         page.locator('.sourceRow:visible summary').click()
         assert message in page.locator('dialog').inner_text()

@@ -1,14 +1,28 @@
 # Recette de la veille T3 · Europe/Paris
 
+## Google Chrome sur les 15 sites sélectionnés le 14 décembre 2026
+
+La veille quotidienne choisit désormais Google Chrome stable pour les 15 sites du tableau ci-dessous dès la lecture de leurs règles d’accès. Les 44 autres gardent leur configuration. Les recherches, les éventuelles pages suivantes et les fiches d’un site utilisent la même session. Aucun autre navigateur ne prend le relais après un refus.
+
+Le contrôle local a démarré Google Chrome 158.0.8127.109 pour chacun des 15 sites. Sept arrêts ont eu lieu avant la recherche, sept recherches ont renvoyé un refus HTTP 403 et une a affiché une vérification anti-robot. Le tableau des blocages observés avec Chromium reste valable pour ce contrôle Chrome. Le code de sortie 2 du lot isolé indique qu’aucune fiche ni recherche vide confirmée n’a pu être exploitée.
+
+Sur [GitHub Actions](https://github.com/yannickD-cmd/T3-search/actions/runs/49377966649), Google Chrome 158.0.8127.88 a démarré pour les 15 sites. Sept lectures se sont arrêtées avant la recherche. Sur les huit recherches tentées, une page a pu être affichée sans livrer de lien. Au total, 14 sites ont été classés en accès bloqué et aucune fiche n’a été lue sur les 15. Le bilan public ne permet pas d’identifier la page affichée. La disponibilité des logements reste inconnue sur ces sites. Les six fiches lues proviennent des trois sites témoins.
+
+La commande de vérification locale utilise une base SQLite distincte. Le [workflow dédié](../.github/workflows/controle-chromium.yml) vérifie aussi la version du navigateur lancé et ajoute trois sites témoins dans leur mode habituel.
+
+```sh
+python run.py --sites leboncoin seloger logic_immo figaro_immobilier a_vendre_a_louer meilleurs_agents ouestfrance_immo gens_de_confiance imodirect petra_immobilier valma_immobilier action_logement_intermediaire_et_prive batigere vilogia acces_logement --pages 2 --limit 6 --sqlite --replay --out out/chrome-officiel15
+```
+
 ## Comparaison Google Chrome stable et Chromium du 14 décembre 2026
 
 Le [test GitHub Actions](https://github.com/yannickD-cmd/T3-search/actions/runs/49376435665) a ouvert les mêmes recherches publiques sur Bien’ici, in’li, CDC Habitat, Orpi, Citya et Sergic. Sur la première page, chaque navigateur a trouvé **154 liens**, dont **153 en commun**. Chaque navigateur a donc relevé un lien absent du passage de l’autre. Les consultations sont successives et le contenu peut changer entre deux passages.
 
-Les deux navigateurs ont lu les **12 mêmes fiches** (deux par site). Aucun écart sur les champs comparés. Une information manquante des deux côtés reste inconnue. Ce contrôle n’évalue ni la disponibilité des logements ni l’accès aux 15 portails ayant déjà refusé la collecte. La veille quotidienne conserve son navigateur actuel. Relance possible via le [workflow de comparaison](../.github/workflows/comparaison-chrome.yml) ou `python -m tests.compare_chrome` avec Google Chrome stable et le Chromium de Playwright installés.
+Les deux navigateurs ont lu les **12 mêmes fiches** (deux par site). Aucun écart sur les champs comparés. Une information manquante des deux côtés reste inconnue. Ce contrôle n’évalue ni la disponibilité des logements ni l’accès aux 15 portails ayant déjà refusé la collecte. Les six sites de ce comparatif conservent leur mode habituel. Relance possible via le [workflow de comparaison](../.github/workflows/comparaison-chrome.yml) ou `python -m tests.compare_chrome` avec Google Chrome stable et le Chromium de Playwright installés.
 
 ## Contrôle Chromium du 14 décembre 2026
 
-Le mode automatique ouvre désormais les 15 sites concernés directement dans Chromium. Chaque site garde son propre contexte de navigation entre résultats et fiches, le temps du passage. Les règles d’accès sont consultées en premier. La collecte s’arrête en cas de refus, de contrôle interactif ou de connexion obligatoire.
+Lors de ce premier essai, la veille ouvrait les 15 sites directement dans Chromium. Les règles d’accès étaient consultées en premier.
 
 | Étape du blocage local | Sites |
 |---|---|
@@ -16,14 +30,14 @@ Le mode automatique ouvre désormais les 15 sites concernés directement dans Ch
 | Recherche refusée | Leboncoin, SeLoger, À Vendre À Louer, Meilleurs Agents, Gens de Confiance, Imodirect, Vilogia |
 | Page de vérification à la place des résultats | OuestFrance-Immo |
 
-OuestFrance-Immo a renvoyé une page intitulée « Challenge Validation » sans lien. La réponse enregistrée a été reclassée après vérification du titre. Le collecteur reconnaît désormais cette page. La colonne `essais_recherche_chromium` du [bilan](couverture.csv) indique les tentatives de navigation. Un zéro signale une recherche non ouverte et une cellule vide un ancien contrôle sans compteur. En cas de blocage, les autres recherches du même site sont suspendues pour le passage en cours.
+OuestFrance-Immo a renvoyé une page intitulée « Challenge Validation » sans lien. La réponse enregistrée a été reclassée après vérification du titre. Le collecteur reconnaît désormais cette page. La colonne `essais_recherche_navigateur` du [bilan](couverture.csv) indique les tentatives de navigation. Un zéro signale une recherche non ouverte et une cellule vide un ancien contrôle sans compteur. En cas de blocage, les autres recherches du même site sont suspendues pour le passage en cours.
 
-Sur ces 15 sites, aucune fiche n’a été lue. Le nombre d’offres disponibles reste inconnu. Le [contrôle GitHub Actions](https://github.com/yannickD-cmd/T3-search/actions/runs/49373051700) a également constaté 15 blocages et a lu quatre fiches témoins. Ce contrôle utilise SQLite sans secret et lit au plus deux fiches par recherche principale. Il peut être relancé via **Actions → Contrôle public Chromium** et s’exécute aussi quand sa définition est modifiée sur main.
+Sur ces 15 sites, aucune fiche n’a été lue. Le nombre d’offres disponibles reste inconnu. Le [contrôle GitHub Actions](https://github.com/yannickD-cmd/T3-search/actions/runs/49373051700) a également constaté 15 blocages et a lu quatre fiches témoins. Ce contrôle utilisait SQLite sans secret et lisait au plus deux fiches par recherche principale.
 
 En local, les trois témoins in’li, Bien’ici et CDC Habitat ont fourni neuf fiches au total et zéro nouvel événement à la relecture. Le passage limité aux 15 sites retourne un code d’échec quand aucune source n’est exploitable. Les commandes suivantes produisent des rapports séparés.
 
 ```sh
-python run.py --sites leboncoin seloger logic_immo figaro_immobilier a_vendre_a_louer meilleurs_agents ouestfrance_immo gens_de_confiance imodirect petra_immobilier valma_immobilier action_logement_intermediaire_et_prive batigere vilogia acces_logement --pages 2 --limit 6 --sqlite --replay --out out/chromium15
+python run.py --chromium-only --sites leboncoin seloger logic_immo figaro_immobilier a_vendre_a_louer meilleurs_agents ouestfrance_immo gens_de_confiance imodirect petra_immobilier valma_immobilier action_logement_intermediaire_et_prive batigere vilogia acces_logement --pages 2 --limit 6 --sqlite --replay --out out/chromium15
 python run.py --sites inli bienici cdc_habitat --chromium-only --main-only --pages 1 --limit 3 --sqlite --replay --out out/temoins14
 ```
 
