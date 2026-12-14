@@ -45,14 +45,16 @@ def delay(value):
 
 
 def check(status, url, soup):
-    if status in (403, 429, 451) or soup.select_one('#challenge-running, #cf-challenge-running'):
-        raise Incident('acces_bloque', f'HTTP {status} ou contrôle d’accès')
+    if status in (403, 429, 451):
+        raise Incident('acces_bloque', f'HTTP {status} sur la page demandée')
+    if soup.select_one('#challenge-running, #cf-challenge-running'):
+        raise Incident('acces_bloque', 'Contrôle d’accès sur la page demandée')
     if status == 401 or re.search(r'/(?:login|connexion|sign-in)(?:[/?]|$)', url, re.I):
         raise Incident('compte_requis', 'Connexion requise')
     if status >= 400:
         raise Incident('erreur', f'HTTP {status}')
     title = soup.title.get_text(strip=True) if soup.title else ''
-    if re.search('captcha|just a moment|access denied|vérification de sécurité', title, re.I):
+    if re.search('captcha|challenge validation|just a moment|access denied|vérification de sécurité', title, re.I):
         raise Incident('acces_bloque', 'Vérification anti-robot')
     if soup.select_one('input[type=password]') and re.search('connexion|login', title, re.I):
         raise Incident('compte_requis', 'Formulaire de connexion')
@@ -65,10 +67,13 @@ class Client:
         self.rules = {}
         self.pause, self.next_request = pause, 0
         self.deadline = deadline
-        self.browser = self.engine = None
+        self.browser = self.engine = self.context = None
+        self.search_attempts = 0
 
     def close(self):
         self.session.close()
+        if self.context:
+            self.context.close()
         if self.browser:
             self.browser.close()
         if self.engine:
@@ -97,14 +102,55 @@ class Client:
                 raise Incident('acces_bloque' if r.status_code == 429 else 'erreur',
                                f'HTTP {r.status_code}, reprise différée')
 
-    def allowed(self, url):
+    def new_page(self):
+        from playwright.sync_api import sync_playwright
+        if not self.engine:
+            local_browsers = Path(__file__).resolve().parents[1] / '.browsers'
+            if local_browsers.is_dir():
+                os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', str(local_browsers))
+            self.engine = sync_playwright().start()
+        if not self.browser:
+            self.browser = self.engine.chromium.launch()
+        if not self.context:
+            self.context = self.browser.new_context(locale='fr-FR', service_workers='block')
+        return self.context.new_page()
+
+    def browser_rules(self, url):
+        """Première visite Chromium du site. Ne pas essayer un autre mode en cas de refus."""
+        from playwright.sync_api import Error
+        self.wait()
+        page = None
+        try:
+            page = self.new_page()
+            page.route('**/*', lambda route: route.fallback() if route.request.url == url
+                       and route.request.resource_type == 'document' else route.abort())
+            response = page.goto(url, wait_until='domcontentloaded', timeout=15000)
+            if not response or page.url != url or response.request.redirected_from:
+                raise Incident('acces_bloque', 'robots.txt redirigé ou indisponible')
+            if response.status == 429:
+                self.next_request = max(self.next_request, time.monotonic() + delay(response.headers.get('retry-after')))
+            return response.status, response.text() if response.status == 200 else ''
+        except Error as exc:
+            raise Incident('erreur', 'robots.txt Chromium ' + type(exc).__name__) from None
+        finally:
+            if page:
+                page.close()
+
+    def allowed(self, url, browser=False):
         site = urlsplit(url).netloc
         if site not in self.rules:
-            r = self.request(f'https://{site}/robots.txt')
-            if r.status_code not in (200, 404, 410):
-                raise Incident('acces_bloque', f'robots.txt HTTP {r.status_code}')
+            robots = f'https://{site}/robots.txt'
+            if browser:
+                status, content = self.browser_rules(robots)
+            else:
+                r = self.request(robots)
+                status, content = r.status_code, r.text if r.status_code == 200 else ''
+            if status not in (200, 404, 410):
+                raise Incident('acces_bloque', f'robots.txt HTTP {status}')
+            if re.search(r'<(?:!doctype\s+html|html|body)\b', content, re.I):
+                raise Incident('acces_bloque', 'robots.txt remplacé par une page HTML')
             parser = RobotFileParser()
-            parser.parse(r.text.splitlines() if r.status_code == 200 else [])
+            parser.parse(content.lstrip('\ufeff').splitlines() if status == 200 else [])
             self.rules[site] = parser
             self.pause = max(self.pause, parser.crawl_delay(USER_AGENT) or 0)
         if not self.rules[site].can_fetch(USER_AGENT, url):
@@ -115,7 +161,7 @@ class Client:
         for _ in range(5):
             if not local(url, base):
                 raise Incident('erreur', 'Redirection hors site')
-            self.allowed(url)
+            self.allowed(url, browser=browser)
             if browser:
                 return self.render(url, search=search)
             r = self.request(url)
@@ -130,17 +176,10 @@ class Client:
         raise Incident('erreur', 'Trop de redirections')
 
     def render(self, url, *, search=False):
-        from playwright.sync_api import sync_playwright, Error
+        from playwright.sync_api import Error
         try:
-            if not self.engine:
-                local_browsers = Path(__file__).resolve().parents[1] / '.browsers'
-                if local_browsers.is_dir():
-                    os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', str(local_browsers))
-                self.engine = sync_playwright().start()
-            if not self.browser:
-                self.browser = self.engine.chromium.launch()
             self.wait()
-            page = self.browser.new_page(locale='fr-FR', service_workers='block')
+            page = self.new_page()
             try:
                 denied = []
 
@@ -160,6 +199,8 @@ class Client:
 
                 page.route('**/*', guard)
                 try:
+                    if search:
+                        self.search_attempts += 1
                     r = page.goto(url, wait_until='domcontentloaded', timeout=25000)
                 except Error:
                     if denied:

@@ -2,8 +2,9 @@ import unittest
 from unittest.mock import Mock
 
 from sites.inli import scraper as inli
-from veille.collect import scan
-from veille.http import Incident
+from veille.collect import scan, SITES
+from veille.http import Client, Incident, check
+from veille.registry import entries
 from veille.history import Store
 from .test_veille import LINK, ROW, soup
 
@@ -18,6 +19,34 @@ def search(*urls):
 
 
 class Coverage(unittest.TestCase):
+    def test_browser_first_and_denial(self):
+        indexes = {1, 2, 5, 6, 7, 11, 12, 17, 24, 37, 40, 46, 53, 54, 57}
+        for row in entries():
+            if row['index'] not in indexes:
+                continue
+            client = Mock()
+            client.get.side_effect = Incident('acces_bloque', 'HTTP 403')
+            state, items = scan(row, SITES[row['site']], client, 2, 5, True, {})
+            client.get.assert_called_once_with(row['url'], True, search=True)
+            self.assertEqual((state['mode'], state['status'], items), ('chromium', 'acces_bloque', []))
+
+    def test_block_before_navigation(self):
+        for rules in [(403, ''), (202, ''), (200, '<html>Captcha</html>'), (200, 'User-agent: *\nDisallow: /')]:
+            client = Client(pause=0)
+            self.addCleanup(client.close)
+            client.browser_rules = Mock(return_value=rules)
+            client.render = Mock()
+            client.request = Mock()
+            state, _ = scan(ROW, inli, client, 1, 1, True, {}, chromium_only=True)
+            self.assertEqual((state['status'], state['browser_attempts']), ('acces_bloque', 0))
+            client.render.assert_not_called()
+            client.request.assert_not_called()
+
+    def test_challenge_is_not_an_empty_search(self):
+        with self.assertRaises(Incident) as refused:
+            check(200, ROW['url'], soup('<title>Challenge Validation</title>'))
+        self.assertEqual(refused.exception.status, 'acces_bloque')
+
     def test_merge_and_rotate(self):
         client = Mock()
         second = LINK + '2'

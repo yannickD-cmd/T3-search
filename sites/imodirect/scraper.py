@@ -2,6 +2,8 @@ from veille.catalogue import listing
 from veille.extract import match, text
 
 NAME = "Imodirect"
+BROWSER = True
+STRIP_QUERY = False
 PATTERN = r'^/annonces/annonceview/\d+/appartement-[^/]+/?$'
 
 

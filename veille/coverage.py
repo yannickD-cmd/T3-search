@@ -61,6 +61,7 @@ def build(paths):
             links[s['url']] = label
             rows.append(dict(id=s['index'], site=name, zone=label, registre=row['url_recherche'], recherche=s['url'],
                              date_utc=s['at'], mode=s['mode'], statut=s['status'], pages=s['pages'],
+                             essais_recherche_chromium=s.get('browser_attempts', ''),
                              pages_chromium=s.get('browser_pages', 0), essais_fiches_chromium=s.get('browser_details', 0),
                              liens=len(s['links']), lectures=s['details'], limite=int(s['more']),
                              raison=s['reason'].replace('ValueError', 'Champs de fiche non reconnus')))

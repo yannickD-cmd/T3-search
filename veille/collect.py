@@ -57,6 +57,7 @@ def search_page(site, client, url, number, modes, state):
     cards, following, loaded = {}, None, False
     empty = False
     for js in modes:
+        before = getattr(client, 'search_attempts', 0)
         try:
             target, soup = client.get(url, js, search=True)
             if urlsplit(target).path == '/' and urlsplit(url).path != '/':
@@ -79,6 +80,9 @@ def search_page(site, client, url, number, modes, state):
             if exc.reason.startswith('HTTP ') and not cards:
                 raise
             state['incidents'].append(dict(url=url, status=exc.status, reason=exc.reason))
+        finally:
+            if js and isinstance(before, int):
+                state['browser_attempts'] += getattr(client, 'search_attempts', 0) - before
     if not loaded:
         last = state['incidents'][-1]
         raise Incident(last['status'], last['reason'])
@@ -138,7 +142,7 @@ def scan(row, site, client, pages, limit, browser, cache, recent=None, chromium_
     modes = (True,) if js else (False, True) if browser else (False,)
     state = dict(index=row['index'], site=row['site'], url=row['url'], at=stamp(),
                  mode='chromium' if js else 'http+chromium' if browser else 'http',
-                 status='non_integre', pages=0, browser_pages=0, browser_details=0, attempted=[],
+                 status='non_integre', pages=0, browser_attempts=0, browser_pages=0, browser_details=0, attempted=[],
                  links=[], details=0, incidents=[], reason='Adaptateur à valider', more=False)
     if not site:
         state['mode'] = '—'
@@ -256,7 +260,7 @@ def collect(selected, pages, limit, browser, main_only=False, recent=None, chrom
                     for other in rows[len(result):]:
                         result.append((dict(state, index=other['index'], url=other['url'], more=False,
                                             pages=0, links=[], details=0, incidents=[], attempted=[],
-                                            browser_pages=0, browser_details=0, status='acces_bloque',
+                                            browser_pages=0, browser_attempts=0, browser_details=0, status='acces_bloque',
                                             reason='Collecte suspendue après blocage du site'), []))
                     break
         finally:
