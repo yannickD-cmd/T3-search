@@ -35,6 +35,7 @@ Sous Linux, utiliser `python3 -m venv .venv`, puis `source .venv/bin/activate`. 
 |---|---|
 | Tests hors ligne | `python -m unittest -v` |
 | Extraction JavaScript hors ligne | `python -m tests.chromium_smoke` |
+| Comparaison en ligne avec Google Chrome stable installé | `python -m tests.compare_chrome` |
 | Deux bailleurs, une page chacun, relecture identique | `python run.py --sites inli cdc_habitat --main-only --pages 1 --limit 3 --sqlite --replay --out out/pilote` |
 | Un site et ses recherches locales | `python run.py --sites orpi --sqlite --out out/orpi` |
 | Recette réelle en mode automatique | `python run.py --sites inli bienici orpi cdc_habitat --pages 3 --limit 12 --sqlite --replay --out out/chromium-pilot` |
@@ -48,6 +49,8 @@ Le pilote initial `python collecte.py --test` reste disponible. Lancer dans un r
 `run.py` écrit `rapport.md` et `rapport.json` dans `out/veille/` par défaut. Sans `DATABASE_URL`, l’historique se trouve dans `history.sqlite` du même dossier. Un dossier de recette différent garde une base distincte. Un second passage ne signale que les changements, même si le premier rapport a été remplacé. Pour conserver un premier rapport, archiver ses deux fichiers avant une autre collecte. La relecture intégrée réutilise les objets en mémoire et conserve le premier rapport.
 
 ## Vérifier la couverture
+
+Le [comparatif Chrome et Chromium](.github/workflows/comparaison-chrome.yml) peut être relancé dans GitHub Actions. Il utilise Google Chrome stable du serveur, puis Chromium, avec une session vierge par site et par navigateur. La comparaison porte sur la première page et au plus deux fiches par navigateur sur six sources publiques. En cas de refus, le test s’arrête pour le site. Les totaux ne comptent que les recherches lisibles des deux côtés. Les fiches sont rapprochées par URL et les écarts de prix, de pièces, de chambres, de surface et de code postal sont détaillés dans le JSON. Les résultats se trouvent dans `out/comparaison/` ou dans l’artefact GitHub pendant sept jours. Cette vérification se déroule sans accès à Supabase.
 
 Dans **Actions → Veille T3 → Run workflow**, choisir les sites, le mode et les plafonds pour un passage ponctuel. La collecte quotidienne utilise le mode `auto` pour tous les sites, avec cinq pages et quarante fiches maximum par recherche. Chromium est installé sur le serveur pour les modes `auto` et `chromium`. Le PC personnel peut rester éteint.
 

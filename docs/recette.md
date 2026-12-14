@@ -1,5 +1,11 @@
 # Recette de la veille T3 · Europe/Paris
 
+## Comparaison Google Chrome stable et Chromium du 14 décembre 2026
+
+Le [test GitHub Actions](https://github.com/yannickD-cmd/T3-search/actions/runs/49376435665) a ouvert les mêmes recherches publiques sur Bien’ici, in’li, CDC Habitat, Orpi, Citya et Sergic. Sur la première page, chaque navigateur a trouvé **154 liens**, dont **153 en commun**. Chaque navigateur a donc relevé un lien absent du passage de l’autre. Les consultations sont successives et le contenu peut changer entre deux passages.
+
+Les deux navigateurs ont lu les **12 mêmes fiches** (deux par site). Aucun écart sur les champs comparés. Une information manquante des deux côtés reste inconnue. Ce contrôle n’évalue ni la disponibilité des logements ni l’accès aux 15 portails ayant déjà refusé la collecte. La veille quotidienne conserve son navigateur actuel. Relance possible via le [workflow de comparaison](../.github/workflows/comparaison-chrome.yml) ou `python -m tests.compare_chrome` avec Google Chrome stable et le Chromium de Playwright installés.
+
 ## Contrôle Chromium du 14 décembre 2026
 
 Le mode automatique ouvre désormais les 15 sites concernés directement dans Chromium. Chaque site garde son propre contexte de navigation entre résultats et fiches, le temps du passage. Les règles d’accès sont consultées en premier. La collecte s’arrête en cas de refus, de contrôle interactif ou de connexion obligatoire.
