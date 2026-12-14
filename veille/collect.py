@@ -250,19 +250,25 @@ def collect(selected, pages, limit, browser, main_only=False, recent=None, chrom
             groups[row['site']].append(row)
 
     def visit(rows):
-        client, cache, result = Client(deadline=deadline), {}, []
+        adapter = SITES.get(rows[0]['site'])
+        channel = getattr(adapter, 'BROWSER_CHANNEL', None) if browser and not chromium_only else None
+        client, cache, result = Client(deadline=deadline, channel=channel), {}, []
         try:
             for row in rows:
                 state, listings = scan(row, SITES.get(row['site']), client, pages, limit, browser, cache,
                                        recent=recent, chromium_only=chromium_only, deadline=deadline)
+                if client.browser is not None:
+                    state['browser_version'] = client.browser.version
                 result.append((state, listings))
-                if state['status'] == 'acces_bloque' or any(
+                if state['status'] in ('acces_bloque', 'compte_requis') or any(
                         i['status'] == 'acces_bloque' for i in state['incidents']):
+                    stop = 'compte_requis' if state['status'] == 'compte_requis' else 'acces_bloque'
                     for other in rows[len(result):]:
                         result.append((dict(state, index=other['index'], url=other['url'], more=False,
                                             pages=0, links=[], details=0, incidents=[], attempted=[],
-                                            browser_pages=0, browser_attempts=0, browser_details=0, status='acces_bloque',
-                                            reason='Collecte suspendue après blocage du site'), []))
+                                            browser_pages=0, browser_attempts=0, browser_details=0, status=stop,
+                                            reason='Collecte suspendue après demande de connexion' if stop == 'compte_requis'
+                                            else 'Collecte suspendue après blocage du site'), []))
                     break
         finally:
             client.close()

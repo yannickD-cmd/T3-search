@@ -3,6 +3,7 @@ from veille.extract import match, text
 
 NAME = "Imodirect"
 BROWSER = True
+BROWSER_CHANNEL = 'chrome'
 STRIP_QUERY = False
 PATTERN = r'^/annonces/annonceview/\d+/appartement-[^/]+/?$'
 

@@ -1,4 +1,4 @@
-name: Contrôle public Chromium
+name: Contrôle Chrome des 15 sites
 on:
   workflow_dispatch:
   push:
@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 18
     outputs:
       bilan: ${{ steps.rapport.outputs.bilan }}
+      controle: ${{ steps.rapport.outputs.controle }}
+      lectures: ${{ steps.rapport.outputs.lectures }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -25,9 +27,10 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: python -m playwright install --with-deps chromium --only-shell
+      - run: google-chrome --version
       - name: Recherches et fiches publiques sans secret de production
         run: >-
-          python run.py --sqlite --replay --chromium-only --main-only --pages 1 --limit 2
+          python run.py --sqlite --replay --main-only --pages 1 --limit 2
           --sites inli bienici cdc_habitat
           leboncoin seloger logic_immo figaro_immobilier a_vendre_a_louer
           meilleurs_agents ouestfrance_immo gens_de_confiance imodirect
@@ -44,22 +47,30 @@ jobs:
           controls = {'inli', 'bienici', 'cdc_habitat'}
           targets = [s for s in rows if SITES[s['site']].__name__.split('.')[1] not in controls]
           assert len(targets) == 15 and len(rows) == 18
+          assert all((s['mode'] == 'chrome') == (s in targets) for s in rows)
+          assert all(s.get('browser_version') for s in targets), 'Chrome absent ou non démarré'
+          versions = ', '.join(sorted({s['browser_version'] for s in targets}))
+          opening = sum(s['browser_attempts'] > 0 for s in targets)
+          pages = sum(s['browser_pages'] for s in targets)
+          links = sum(len(s['links']) for s in targets)
           readable = sum(s['details'] > 0 for s in targets)
           blocked = sum(s['status'] == 'acces_bloque' and not s['details'] for s in targets)
           checks = sum(s['details'] for s in rows if s not in targets)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              print(f'bilan={readable}/15 avec fiches, {blocked} bloqués, {checks} fiches témoins', file=f)
+              print(f'bilan=Chrome {versions} · {readable}/15 avec fiches, {blocked} bloqués, {checks} fiches témoins', file=f)
+              print(f'controle={15-opening} arrêts avant recherche, {opening} recherches tentées, {pages} pages rendues, {links} liens', file=f)
+              print('lectures=Fiches par site · ' + ' · '.join(f"{s['index']}={s['details']}" for s in targets), file=f)
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
-              print('Site | Tentatives | Pages rendues | Liens | Fiches | État', file=f)
-              print('---|---:|---:|---:|---:|---', file=f)
+              print('Site | Mode | Version | Tentatives | Pages rendues | Liens | Fiches | État', file=f)
+              print('---|---|---|---:|---:|---:|---:|---', file=f)
               for s in rows:
-                  print(s['site'], s['browser_attempts'], s['browser_pages'], len(s['links']),
+                  print(s['site'], s['mode'], s.get('browser_version','–'), s['browser_attempts'], s['browser_pages'], len(s['links']),
                         s['details'], s['reason'] or s['status'], sep=' | ', file=f)
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always() && hashFiles('out/veille/rapport.json') != ''
         with:
-          name: controle-chromium
+          name: controle-chrome
           path: out/veille/rapport.*
           retention-days: 7
   bilan:
@@ -68,4 +79,7 @@ jobs:
     name: ${{ needs.lecture.outputs.bilan }}
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Détail par site dans le résumé du contrôle."
+      - name: ${{ needs.lecture.outputs.controle }}
+        run: echo "Détail par site dans le résumé du contrôle."
+      - name: ${{ needs.lecture.outputs.lectures }}
+        run: echo "Numéros des sites dans le registre."

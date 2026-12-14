@@ -1,8 +1,8 @@
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from sites.inli import scraper as inli
-from veille.collect import scan, SITES
+from veille.collect import scan, collect, SITES
 from veille.http import Client, Incident, check
 from veille.registry import entries
 from veille.history import Store
@@ -19,6 +19,34 @@ def search(*urls):
 
 
 class Coverage(unittest.TestCase):
+    def test_auto_routes_only_fifteen_sites_to_chrome(self):
+        indexes = {1, 2, 5, 6, 7, 11, 12, 17, 24, 37, 40, 46, 53, 54, 57}
+        names = {r['site'] for r in entries() if r['index'] in indexes}
+        with patch.object(Client, 'get', side_effect=Incident('acces_bloque', 'HTTP 403')):
+            states = [s for s, _ in collect(None, 1, 2, True)]
+        self.assertEqual({s['site'] for s in states if s['mode'] == 'chrome'}, names)
+        self.assertTrue(all(s['mode'] == 'chrome' for s in states if s['site'] in names))
+        self.assertEqual(len({s['site'] for s in states if s['mode'] != 'chrome'}), 44)
+
+    def test_channel_includes_details_without_fallback(self):
+        seen = []
+        def fake(client, url, browser, **kwargs):
+            seen.append((client.channel, browser))
+            if kwargs.get('search'):
+                return url, search('https://www.leboncoin.fr/ad/locations/125')
+            raise Incident('acces_bloque', 'HTTP 403')
+        with patch.object(Client, 'get', fake):
+            states = [s for s, _ in collect(['leboncoin'], 1, 2, True)]
+            self.assertEqual(seen, [('chrome', True), ('chrome', True)])
+            self.assertEqual(len(states), 3)
+            self.assertTrue(all(s['status'] == 'acces_bloque' for s in states))
+            self.assertEqual(states[0]['browser_details'], 1)
+            for enabled, forced, expected in [(False, False, 'http'), (True, True, 'chromium')]:
+                seen.clear()
+                state, _ = collect(['leboncoin'], 1, 2, enabled, main_only=True, chromium_only=forced)[0]
+                self.assertEqual(state['mode'], expected)
+                self.assertEqual(seen, [(None, enabled), (None, enabled)])
+
     def test_browser_first_and_denial(self):
         indexes = {1, 2, 5, 6, 7, 11, 12, 17, 24, 37, 40, 46, 53, 54, 57}
         for row in entries():

@@ -59,9 +59,12 @@ def write(folder, run, pairs, events, label):
             lines.append(f"- [{safe(s['site'])} nº{s['index']}](<{s['url']}>) — "
                          f"{s['details']} fiches lues sur {len(s.get('links', []))} liens repérés. "
                          "Vérifier la pagination ou les limites.")
-    lines.append(f"Chromium — {sum(s.get('browser_attempts', 0) for s in states)} ouvertures de recherche tentées, "
-                 f"{sum(s.get('browser_pages', 0) for s in states)} pages de résultats rendues, "
-                 f"{sum(s.get('browser_details', 0) for s in states)} lectures de fiches tentées.")
+    for engine, name in [('chrome', 'Google Chrome'), ('chromium', 'Chromium')]:
+        group = [s for s in states if s.get('mode', '').split('+')[-1] == engine]
+        if group:
+            lines.append(f"{name} — {sum(s.get('browser_attempts', 0) for s in group)} ouvertures de recherche tentées, "
+                         f"{sum(s.get('browser_pages', 0) for s in group)} pages de résultats rendues, "
+                         f"{sum(s.get('browser_details', 0) for s in group)} lectures de fiches tentées.")
     if not usable:
         lines.append('**Collecte inexploitable.**')
     for s in states:

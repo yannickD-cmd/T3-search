@@ -65,6 +65,7 @@ class Client:
         if channel not in (None, 'chrome'):
             raise ValueError('Canal de navigateur inconnu')
         self.channel = channel
+        self.browser_name = 'Google Chrome' if channel == 'chrome' else 'Chromium'
         self.session = requests.Session()
         self.session.headers.update({'User-Agent': USER_AGENT})
         self.rules = {}
@@ -119,7 +120,7 @@ class Client:
         return self.context.new_page()
 
     def browser_rules(self, url):
-        """Première visite Chromium du site. Ne pas essayer un autre mode en cas de refus."""
+        """Première visite du site. Ne pas essayer un autre mode en cas de refus."""
         from playwright.sync_api import Error
         self.wait()
         page = None
@@ -134,7 +135,7 @@ class Client:
                 self.next_request = max(self.next_request, time.monotonic() + delay(response.headers.get('retry-after')))
             return response.status, response.text() if response.status == 200 else ''
         except Error as exc:
-            raise Incident('erreur', 'robots.txt Chromium ' + type(exc).__name__) from None
+            raise Incident('erreur', f'robots.txt {self.browser_name} {type(exc).__name__}') from None
         finally:
             if page:
                 page.close()
@@ -241,4 +242,4 @@ class Client:
             finally:
                 page.close()
         except Error as exc:
-            raise Incident('javascript_requis', 'Chromium ' + type(exc).__name__) from None
+            raise Incident('javascript_requis', self.browser_name + ' ' + type(exc).__name__) from None

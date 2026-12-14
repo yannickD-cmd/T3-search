@@ -3,6 +3,7 @@ from veille.extract import text, match
 
 NAME = "Gens de Confiance"
 BROWSER = True
+BROWSER_CHANNEL = 'chrome'
 PATTERN = r'^/fr/ui/post/realestate__rent/[a-f0-9-]{36}/?$'
 STRIP_QUERY = True
 
