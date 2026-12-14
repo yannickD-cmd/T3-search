@@ -1,4 +1,5 @@
 """Exercise the actual frontend in Chromium with local assets and synthetic data."""
+import json
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -66,6 +67,11 @@ with sync_playwright() as playwright:
     assert page.locator('dialog img').get_attribute('src') == FIRST['photos'][1]
     page.keyboard.press('Escape')
     page.set_viewport_size(dict(width=320, height=700))
+    directory = json.loads((ROOT / 'sources.json').read_text('utf8'))
+    for source in directory['sources']:
+        if source['name'] in ('Leboncoin', 'Figaro Immobilier'):
+            source.update(status='acces_bloque', browserAttempts=int(source['name']=='Leboncoin'), read=0)
+    page.route('**/sources.json', lambda route: route.fulfill(json=directory))
     page.locator('#coverage').click()
     page.locator('.sourceRow').first.wait_for()
     assert page.locator('.sourceRow').count() == 59
@@ -78,6 +84,10 @@ with sync_playwright() as playwright:
     page.locator('.sourceRow:visible summary').click()
     assert 'Consultation manuelle' in page.locator('dialog').inner_text()
     assert page.locator('#body').evaluate('n => n.scrollWidth <= n.clientWidth')
+    for portal, message in [('Leboncoin', 'Chromium a tenté'), ('Figaro', 'avant la recherche')]:
+        page.locator('dialog input').fill(portal)
+        page.locator('.sourceRow:visible summary').click()
+        assert message in page.locator('dialog').inner_text()
     page.keyboard.press('Escape')
     cards.first.locator('.link').click()
     assert 'Attestation employeur' in page.locator('dialog').inner_text()

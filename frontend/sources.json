@@ -1,33 +1,35 @@
 {
-  "date": "2026-12-13",
+  "date": "2026-12-14",
   "sources": [
     {
       "name": "Accès Logement",
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "robots.txt HTTP 403",
+      "reason": "robots.txt redirigé ou indisponible",
       "partial": true,
       "searches": [
         {
           "label": "Val-de-Marne",
           "url": "https://www.acceslogement.fr/annonce/location/appartement/val-de-marne-94-g458"
         }
-      ]
+      ],
+      "browserAttempts": 0
     },
     {
       "name": "Action Logement – intermédiaire et privé",
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "HTTP 403 ou contrôle d’accès",
+      "reason": "robots.txt remplacé par une page HTML",
       "partial": true,
       "searches": [
         {
           "label": "France",
           "url": "https://logement-actionlogement.fr/search"
         }
-      ]
+      ],
+      "browserAttempts": 0
     },
     {
       "name": "AL’in",
@@ -111,7 +113,8 @@
           "label": "France",
           "url": "https://offres.batigere.fr/"
         }
-      ]
+      ],
+      "browserAttempts": 0
     },
     {
       "name": "Bien'ici",
@@ -285,7 +288,8 @@
           "label": "Val-de-Marne",
           "url": "https://immobilier.lefigaro.fr/annonces/immobilier-location-bien-val%2Bde%2Bmarne.html"
         }
-      ]
+      ],
+      "browserAttempts": 0
     },
     {
       "name": "FNAIM",
@@ -313,7 +317,8 @@
           "label": "Secteur de L’Haÿ-les-Roses",
           "url": "https://gensdeconfiance.com/fr/ui/results?category=realestate__rent&lat=48.791000&lon=2.320000&radius=5&types=offering"
         }
-      ]
+      ],
+      "browserAttempts": 1
     },
     {
       "name": "Guy Hoquet",
@@ -397,7 +402,8 @@
           "label": "France",
           "url": "https://annonces.imodirect.com/annonces"
         }
-      ]
+      ],
+      "browserAttempts": 1
     },
     {
       "name": "in’li",
@@ -491,7 +497,8 @@
           "label": "Orly",
           "url": "https://www.leboncoin.fr/cl/locations/cp_orly"
         }
-      ]
+      ],
+      "browserAttempts": 1
     },
     {
       "name": "LocService",
@@ -572,7 +579,7 @@
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "HTTP 403 ou contrôle d’accès · Collecte suspendue après blocage du site",
+      "reason": "robots.txt HTTP 403 · Collecte suspendue après blocage du site",
       "partial": true,
       "searches": [
         {
@@ -583,7 +590,8 @@
           "label": "L’Haÿ-les-Roses",
           "url": "https://www.logic-immo.com/recherche-immo/location/appartement/piece-3/ile-de-france/l-hay-les-roses-94240/ad08fr36691"
         }
-      ]
+      ],
+      "browserAttempts": 0
     },
     {
       "name": "LogiRep",
@@ -643,7 +651,8 @@
           "label": "Val-de-Marne",
           "url": "https://www.meilleursagents.com/annonces/location/val-de-marne-94/appartement/3-pieces/"
         }
-      ]
+      ],
+      "browserAttempts": 1
     },
     {
       "name": "Montoit Immobilier",
@@ -770,14 +779,15 @@
       "status": "acces_bloque",
       "read": 0,
       "terms": null,
-      "reason": "HTTP 403 ou contrôle d’accès",
+      "reason": "Vérification anti-robot (Challenge Validation)",
       "partial": true,
       "searches": [
         {
           "label": "Val-de-Marne",
           "url": "https://www.ouestfrance-immo.com/immobilier/location/appartement-3-pieces/val-de-marne-94/"
         }
-      ]
+      ],
+      "browserAttempts": 1
     },
     {
       "name": "PAP",
@@ -827,7 +837,8 @@
           "label": "L’Haÿ-les-Roses / Chevilly-Larue",
           "url": "https://www.petraimmobilier.com/annonces/transaction/location.html"
         }
-      ]
+      ],
+      "browserAttempts": 0
     },
     {
       "name": "Polylogis Immo",
@@ -883,7 +894,8 @@
           "label": "Val-de-Marne",
           "url": "https://www.seloger.com/recherche/location/appartement/particulier/piece-3/ile-de-france/val-de-marne-94/ad06fr95"
         }
-      ]
+      ],
+      "browserAttempts": 1
     },
     {
       "name": "Seqens",
@@ -975,7 +987,8 @@
           "label": "Villejuif",
           "url": "https://www.valma-immobilier.fr/annonces/transaction/location.html"
         }
-      ]
+      ],
+      "browserAttempts": 0
     },
     {
       "name": "Valophis / Expansiel",
@@ -1003,7 +1016,8 @@
           "label": "France",
           "url": "https://www.vilogia.fr/louer-logement"
         }
-      ]
+      ],
+      "browserAttempts": 1
     },
     {
       "name": "À Vendre À Louer",
@@ -1017,7 +1031,8 @@
           "label": "Thiais",
           "url": "https://www.avendrealouer.fr/location/appartement/val-de-marne/thiais-94320/loc-4-94073"
         }
-      ]
+      ],
+      "browserAttempts": 1
     }
   ]
 }

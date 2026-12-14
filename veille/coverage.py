@@ -71,6 +71,8 @@ def build(paths):
                               reason=' · '.join(reasons).replace('ValueError', 'Champs de fiche non reconnus'),
                               partial=any(s['more'] or s['incidents'] or s['reason'] for s in searches),
                               searches=[dict(label=v, url=k) for k, v in links.items()]))
+        if all('browser_attempts' in s for s in searches):
+            directory[-1]['browserAttempts'] = sum(s['browser_attempts'] for s in searches)
     day = datetime.fromisoformat(max(r['date_utc'] for r in rows)).astimezone(ZoneInfo('Europe/Paris')).date()
     return rows, dict(date=day.isoformat(), sources=directory)
 

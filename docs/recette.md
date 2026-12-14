@@ -1,4 +1,29 @@
-# Recette locale du 13 décembre 2026 · Europe/Paris
+# Recette de la veille T3 · Europe/Paris
+
+## Contrôle Chromium du 14 décembre 2026
+
+Le mode automatique ouvre désormais les 15 sites concernés directement dans Chromium. Chaque site garde son propre contexte de navigation entre résultats et fiches, le temps du passage. Les règles d’accès sont consultées en premier. La collecte s’arrête en cas de refus, de contrôle interactif ou de connexion obligatoire.
+
+| Étape du blocage local | Sites |
+|---|---|
+| Lecture de robots.txt, avant toute recherche | Logic-Immo, Figaro Immobilier, Petra Immobilier, Valma Immobilier, Action Logement, Batigère, Accès Logement |
+| Recherche refusée | Leboncoin, SeLoger, À Vendre À Louer, Meilleurs Agents, Gens de Confiance, Imodirect, Vilogia |
+| Page de vérification à la place des résultats | OuestFrance-Immo |
+
+OuestFrance-Immo a renvoyé une page intitulée « Challenge Validation » sans lien. La réponse enregistrée a été reclassée après vérification du titre. Le collecteur reconnaît désormais cette page. La colonne `essais_recherche_chromium` du [bilan](couverture.csv) indique les tentatives de navigation. Un zéro signale une recherche non ouverte et une cellule vide un ancien contrôle sans compteur. En cas de blocage, les autres recherches du même site sont suspendues pour le passage en cours.
+
+Sur ces 15 sites, aucune fiche n’a été lue. Le nombre d’offres disponibles reste inconnu. Le [contrôle GitHub Actions](https://github.com/yannickD-cmd/T3-search/actions/runs/49373051700) a également constaté 15 blocages et a lu quatre fiches témoins. Ce contrôle utilise SQLite sans secret et lit au plus deux fiches par recherche principale. Il peut être relancé via **Actions → Contrôle public Chromium** et s’exécute aussi quand sa définition est modifiée sur main.
+
+En local, les trois témoins in’li, Bien’ici et CDC Habitat ont fourni neuf fiches au total et zéro nouvel événement à la relecture. Le passage limité aux 15 sites retourne un code d’échec quand aucune source n’est exploitable. Les commandes suivantes produisent des rapports séparés.
+
+```sh
+python run.py --sites leboncoin seloger logic_immo figaro_immobilier a_vendre_a_louer meilleurs_agents ouestfrance_immo gens_de_confiance imodirect petra_immobilier valma_immobilier action_logement_intermediaire_et_prive batigere vilogia acces_logement --pages 2 --limit 6 --sqlite --replay --out out/chromium15
+python run.py --sites inli bienici cdc_habitat --chromium-only --main-only --pages 1 --limit 3 --sqlite --replay --out out/temoins14
+```
+
+Le workflow de veille est programmé à 7 h, heure de Paris, à compter du 15 décembre 2026. Les rapports du contrôle Chromium et les anciennes recettes ne modifient pas les annonces de production.
+
+## Recette locale du 13 décembre 2026
 
 ## Extension aux 37 sources restantes
 

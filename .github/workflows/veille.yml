@@ -20,10 +20,9 @@ on:
         type: choice
         options: [auto, chromium, http]
         default: auto
-  # Après validation et configuration du secret, décommenter les trois lignes.
-  # schedule:
-  #   - cron: '0 7 * * *'
-  #     timezone: Europe/Paris
+  schedule:
+    - cron: '0 7 * * *'
+      timezone: Europe/Paris
 permissions:
   contents: read
 concurrency:

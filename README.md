@@ -1,6 +1,6 @@
 # Veille T3 · Val-de-Marne
 
-**59 sources sélectionnables** dans [GitHub Actions](.github/workflows/veille.yml). Les essais locaux du 13 décembre 2026 ont lu des fiches sur **29 sites**. Trois autres ont affiché un résultat vide explicite. Pour les 27 restants, la disponibilité reste inconnue. Le [bilan de recette](docs/recette.md) et le [détail des contrôles](docs/couverture.csv) conservent les 82 entrées du registre, les recherches complémentaires et les incidents. Aucune candidature, notification externe ou planification active.
+**59 sources sélectionnables** dans [GitHub Actions](.github/workflows/veille.yml). La collecte quotidienne est programmée à **7 h, heure de Paris**. Les essais locaux des 13 et 14 décembre 2026 ont lu des fiches sur **29 sites**. Trois autres ont affiché un résultat vide explicite. Pour les 27 restants, la disponibilité reste inconnue. Le [bilan de recette](docs/recette.md) et le [détail des contrôles](docs/couverture.csv) conservent les 82 entrées du registre, les recherches complémentaires et les incidents. Aucune candidature ni notification externe automatique.
 
 ## [Consulter les annonces sur Mon T3](https://mon-t3-94.vercel.app)
 
@@ -49,9 +49,9 @@ Le pilote initial `python collecte.py --test` reste disponible. Lancer dans un r
 
 ## Vérifier la couverture
 
-Dans **Actions → Veille T3 → Run workflow**, choisir les sites, le mode et les plafonds. Chromium est installé sur le runner pour les modes `auto` et `chromium`. Le PC personnel peut rester éteint. La planification quotidienne reste désactivée.
+Dans **Actions → Veille T3 → Run workflow**, choisir les sites, le mode et les plafonds pour un passage ponctuel. La collecte quotidienne utilise le mode `auto` pour tous les sites, avec cinq pages et quarante fiches maximum par recherche. Chromium est installé sur le serveur pour les modes `auto` et `chromium`. Le PC personnel peut rester éteint.
 
-- **auto** cumule les liens du HTML et ceux du navigateur sur chaque page de recherche. Trois défilements permettent de relever des liens chargés après l’ouverture. Bien’ici utilise directement le navigateur. Les autres adaptateurs relisent dans Chromium les fiches publiques que leur analyseur ne comprend pas et les pistes avec commune, prix, nombre de pièces, chambres ou surface manquants. Les écarts de valeurs sont signalés dans le rapport.
+- **auto** ouvre directement dans Chromium les recherches et fiches des adaptateurs marqués `BROWSER`, dont Bien’ici et les 15 sites contrôlés le 14 décembre. Le navigateur commence par consulter les règles d’accès et garde une session isolée par site pendant le passage. Il s’arrête en cas de refus. Les autres adaptateurs combinent les liens HTTP et Chromium et relisent les fiches incomplètes dans le navigateur. Trois défilements permettent de relever des liens chargés après l’ouverture. Les écarts de valeurs sont signalés dans le rapport.
 - **chromium** rend toutes les pages et fiches du lot dans le navigateur. Ce mode est plus lent. Choisir un site ou un petit lot pour une vérification ciblée.
 - **http** utilise uniquement le HTML initial. Ce mode peut omettre des annonces chargées en JavaScript.
 
@@ -74,4 +74,4 @@ Le secret [Actions](https://github.com/yannickD-cmd/T3-search/settings/secrets/a
 1. Lancer **Actions → Veille T3 → Run workflow** deux fois avec les mêmes paramètres. Vérifier la mention Supabase, les nombres de fiches et les événements. Sans secret, le test manuel utilise une base SQLite éphémère. Le workflow Tests vérifie aussi la migration et deux connexions à PostgreSQL 17 jetable.
 2. Le résumé affiche le rapport et les artefacts conservent les deux sorties sept jours. **Sur un dépôt public, considérer le résumé et les artefacts comme publics**. Ne jamais y intégrer les données du dossier. Les annonces sont issues des fiches publiques.
 3. En cas d’échec avant publication, relancer avec la même base. Les événements sans date de publication sont repris. En cas d’échec après transfert mais avant acquittement, le rapport peut réapparaître. La colonne `notified` reste vide. Un échec total retourne 2 et les diagnostics disponibles sont conservés.
-4. Après validation, décommenter les trois lignes de planification de [veille.yml](.github/workflows/veille.yml). La cible est 07 h Europe/Paris, soit 06 h UTC en hiver et 05 h UTC en été. Les lancements sont sérialisés. Un passage planifié échoue sans secret. Voir la [syntaxe de planification GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onschedule).
+4. Le bloc `schedule` de [veille.yml](.github/workflows/veille.yml) fixe la cible à 07 h Europe/Paris, soit 06 h UTC en hiver et 05 h UTC en été. GitHub peut retarder le démarrage. Les lancements sont sérialisés. Un passage planifié échoue sans secret. Voir la [syntaxe de planification GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onschedule).
