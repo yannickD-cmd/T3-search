@@ -19,6 +19,24 @@ def search(*urls):
 
 
 class Coverage(unittest.TestCase):
+    def test_century_limits_and_separate_domains(self):
+        site = SITES['Century 21']
+        department = next(url for url, label in site.ZONES.items() if label == 'Val-de-Marne')
+        for limit in (None, 2):
+            caps = {}
+
+            def fake(row, adapter, client, pages, cap, *args, **kwargs):
+                url = row['url']
+                caps[url] = cap
+                status = 'acces_bloque' if 'century21eureka.com' in url else 'vide_confirme'
+                return dict(url=url, status=status, incidents=[]), []
+
+            with patch('veille.collect.scan', side_effect=fake):
+                collect(['century21'], 5, limit, False)
+            self.assertEqual(set(caps), set(site.SEARCHES))
+            self.assertEqual(caps.pop(department), limit or 100)
+            self.assertEqual(set(caps.values()), {limit or 40})
+
     def test_auto_routes_only_fifteen_sites_to_chrome(self):
         indexes = {1, 2, 5, 6, 7, 11, 12, 17, 24, 37, 40, 46, 53, 54, 57}
         names = {r['site'] for r in entries() if r['index'] in indexes}

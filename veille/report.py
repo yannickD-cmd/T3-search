@@ -4,12 +4,30 @@ import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
-from .evaluate import YES, UNKNOWN
+from .evaluate import YES, UNKNOWN, NO, assess
 from .extract import CONFIG
 
 
 def safe(value):
     return html.escape(str(value)).replace('[', '［').replace(']', '］').replace('@', '＠')
+
+
+def agency_coverage(pairs):
+    """Compter chaque URL de fiche une fois, même dans plusieurs recherches."""
+    result = {}
+    for state, items in pairs:
+        site = state['site']
+        if site not in ('l’Adresse', 'Lamy') and not site.startswith('Century 21'):
+            continue
+        group = result.setdefault(site, {'urls': set(), 'items': {}})
+        group['urls'].update(state.get('links', []))
+        group['items'].update((d['url'], d) for d in items)
+    for site, group in result.items():
+        items = group['items'].values()
+        towns = Counter(CONFIG['towns'][d['postal']] for d in items if d.get('postal') in CONFIG['towns'])
+        result[site] = dict(links=len(group['urls']), read=len(items), towns=dict(towns),
+                            candidates=sum(assess(d)['status'] != NO for d in items))
+    return result
 
 
 def listing(event):
@@ -52,19 +70,15 @@ def write(folder, run, pairs, events, label, metrics=None):
     lines.extend(['## Couverture', f'{count}/59 sources avec fiche ou résultat vide confirmé. '
                   f'{len(usable)}/{len(states)} recherches exploitables dans ce lot.',
                   ' · '.join(f'{k} × {v}' for k, v in Counter(x['status'] for x in states).items())])
-    priority = [s for s in states if s['site'] == 'l’Adresse']
-    if priority:
-        urls = {u for s in priority for u in s.get('links', [])}
-        target = {u for u in urls if any('-' + cp + '/' in u for cp in CONFIG['towns'])}
-        checks = [c for s in priority for c in s.get('rechecks', [])]
-        lines.extend(['## Suivi l’Adresse',
-                      f"{len(urls)} liens distincts, dont {len(target)} dans les communes suivies selon les URL. "
-                      f"{sum(c['status'] == 'indisponible' for c in checks)} retrait(s) confirmé(s) "
-                      f"sur {len(checks)} absence(s) en liste."])
-        for s in priority:
-            if '/thiais-' in s['url'] or '/rungis-' in s['url']:
-                lines.append(f"- [{s['url'].split('/')[-1]}](<{s['url']}>) · {s['status']} · "
-                             f"{len(s.get('links', []))} lien(s) · {s['details']} lecture(s)")
+    agencies = agency_coverage(pairs)
+    if agencies:
+        lines.extend(['## Agences suivies', 'Fiches distinctes par site, toutes tailles. Commune relevée sur la fiche.'])
+        for site, counts in agencies.items():
+            places = ', '.join(f'{town} ({n})' for town, n in sorted(counts['towns'].items()))
+            checks = [c for s in states if s['site'] == site for c in s.get('rechecks', [])]
+            lines.append(f"**{site}** · {counts['read']} fiches lues pour {counts['links']} liens repérés · "
+                         f"{counts['candidates']} pistes avant regroupement · {places or 'aucune commune cible confirmée'} · "
+                         f"{sum(c['status'] == 'indisponible' for c in checks)} retrait(s) confirmé(s) sur {len(checks)} absence(s).")
     limited = [s for s in states if s['more']]
     if limited:
         lines.append(f'Collecte partielle sur {len(limited)} recherches. Des pages ou des fiches restent à lire.')
@@ -96,7 +110,7 @@ def write(folder, run, pairs, events, label, metrics=None):
             table.append(f"{safe(name)} | {m['listings_found']} | {m['candidates']} | "
                          f"{m['unique_listings']} | {m['consecutive_failures']} | {last}")
         lines.append('\n'.join(table))
-    payload = dict(run=run, label=label, events=events, sources=states, metrics=metrics or {})
+    payload = dict(run=run, label=label, events=events, sources=states, metrics=metrics or {}, agencies=agencies)
     for name, content in [('rapport.md', '\n\n'.join(lines) + '\n'),
                           ('rapport.json', json.dumps(payload, indent=2, ensure_ascii=False))]:
         temp = folder / (name + '.tmp')

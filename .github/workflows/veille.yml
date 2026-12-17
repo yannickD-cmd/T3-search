@@ -6,7 +6,7 @@ on:
         description: Site ou ensemble des adaptateurs
         type: choice
         default: tous
-        options: [tous, a_vendre_a_louer, acces_logement, action_logement_intermediaire_et_prive, alin, arthurimmo_com, at_home_immo, batigere, bienici, bienveo, cdc_habitat, century21, century_21_aars_immo, century_21_limmobiliere_rn_20, citya, credit_agricole, entreparticuliers, erilia, figaro_immobilier, fnaim, gens_de_confiance, guy_hoquet, iad, icf_habitat, immobilier_notaires_fr, immobiliere_3f, imodirect, inli, ladresse, laforet, lamy, le_site_immo, leboncoin, locannonces, locservice, lodgis, logic_immo, logirep, manda, meilleurs_agents, montoit_immobilier, morningcroissant, nestenn, oqoro, oralia, orpi, ouestfrance_immo, pap, paruvendu, petra_immobilier, polylogis_immo, seloger, seqens, sergic, square_habitat, studapart, superimmo, valma_immobilier, valophis_expansiel, vilogia]
+        options: [tous, agences_prioritaires, a_vendre_a_louer, acces_logement, action_logement_intermediaire_et_prive, alin, arthurimmo_com, at_home_immo, batigere, bienici, bienveo, cdc_habitat, century21, century_21_aars_immo, century_21_limmobiliere_rn_20, citya, credit_agricole, entreparticuliers, erilia, figaro_immobilier, fnaim, gens_de_confiance, guy_hoquet, iad, icf_habitat, immobilier_notaires_fr, immobiliere_3f, imodirect, inli, ladresse, laforet, lamy, le_site_immo, leboncoin, locannonces, locservice, lodgis, logic_immo, logirep, manda, meilleurs_agents, montoit_immobilier, morningcroissant, nestenn, oqoro, oralia, orpi, ouestfrance_immo, pap, paruvendu, petra_immobilier, polylogis_immo, seloger, seqens, sergic, square_habitat, studapart, superimmo, valma_immobilier, valophis_expansiel, vilogia]
       limit:
         description: Fiches par recherche
         type: number
@@ -47,15 +47,20 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SITE: ${{ inputs.site || 'tous' }}
-          LIMIT: ${{ inputs.limit || 40 }}
+          LIMIT: ${{ inputs.limit }}
           PAGES: ${{ inputs.pages || 5 }}
           MODE: ${{ inputs.mode || 'auto' }}
         run: |
           args=()
-          if [[ "$SITE" != tous ]]; then args=(--sites "$SITE"); fi
+          if [[ "$SITE" == agences_prioritaires ]]; then
+            args=(--sites century21 century_21_aars_immo century_21_limmobiliere_rn_20 ladresse lamy)
+          elif [[ "$SITE" != tous ]]; then
+            args=(--sites "$SITE")
+          fi
           if [[ "$MODE" == chromium ]]; then args+=(--chromium-only); fi
           if [[ "$MODE" == http ]]; then args+=(--http-only); fi
-          python run.py --defer --limit "$LIMIT" --pages "$PAGES" "${args[@]}"
+          if [[ -n "$LIMIT" ]]; then args+=(--limit "$LIMIT"); fi
+          python run.py --defer --pages "$PAGES" "${args[@]}"
       - name: Résumé
         if: always()
         run: |

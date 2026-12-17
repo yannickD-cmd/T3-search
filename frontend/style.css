@@ -36,6 +36,13 @@ h1,h2{font:400 46px/1.12 Serif,Georgia,serif;letter-spacing:-1.6px}
 .filters svg{width:17px}
 .filters select{appearance:none;cursor:pointer;background:transparent;border:0;border-radius:10px;padding:12px 39px 12px 41px;font-size:14px;font-weight:550;field-sizing:content;min-height:44px;max-width:100%}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 23px}
+.grouped{cursor:pointer}
+#separate{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-size:14px;cursor:pointer}
+#separate input{accent-color:var(--green);margin:0;width:16px;height:16px}
+.grouped .actions button{width:100%}
+#groupIntro{padding:30px 0}
+#groupIntro h1{margin:18px 0 10px;outline:none}
+#groupIntro .meta{display:block;line-height:1.55}
 .card{background:#fff;border-radius:18px;border:1px solid var(--line);overflow:hidden;box-shadow:0 2px 5px #1a332606;transition:box-shadow .2s}
 .card:hover{box-shadow:0 7px 22px #1a332610}
 .media{position:relative;aspect-ratio:1.78;overflow:hidden;background:#e8ebe4;isolation:isolate}
@@ -95,7 +102,10 @@ h3{font-size:17px;margin-bottom:8px}
 .panel .guide{color:var(--green);text-decoration:underline;text-underline-offset:3px;font-size:14px;margin-top:10px}
 .panel .note{font-size:13px!important;color:var(--muted)!important}
 .panel .sources{display:flex;gap:10px;flex-wrap:wrap}
-.panel .sources a{flex-grow:1}
+.panel .sources a{width:100%;justify-content:space-between}
+button.source{pointer-events:auto;max-width:calc(100% - 78px);min-height:32px}
+button.source:hover{background:var(--green);color:white}
+button.source svg{width:14px;height:14px}
 .panel label{display:flex;gap:12px;align-items:center;cursor:pointer;padding:11px 0}
 .panel input{accent-color:var(--green);width:18px;height:18px;flex-shrink:0;margin:0}
 .panel label:has(:checked){text-decoration:line-through;color:var(--muted)}

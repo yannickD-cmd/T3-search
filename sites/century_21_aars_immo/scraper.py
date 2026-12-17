@@ -1,14 +1,7 @@
-from veille.extract import text, parse
-from sites.century21.scraper import enrich
+from sites.century21.scraper import agency_detail as detail, card, STRIP_QUERY, EMPTY
 
 NAME = "Century 21 AARS Immo"
+BASE = 'https://www.century21-aars-thiais.com/annonces/location-appartement/'
+ZONES = {BASE: 'Toutes communes', BASE + 'v-orly/': 'Orly'}
+SEARCHES = tuple(ZONES)
 PATTERN = r"^/trouver_logement/detail/\d+/?$"
-
-
-def detail(soup, url):
-    heading = text(soup.h1)
-    if 'à louer' not in heading.lower():
-        raise ValueError('transaction')
-    data = parse(soup, url, location=text(soup.body).split(heading)[0][-60:],
-                 price=r'Ref\s*:\s*\d+ @ par mois charges comprises')
-    return enrich(data, soup)

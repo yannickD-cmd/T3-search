@@ -25,7 +25,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--sites', nargs='+', choices=sorted(m.__name__.split('.')[1] for m in SITES.values()))
     parser.add_argument('--pages', type=positive, default=5)
-    parser.add_argument('--limit', type=positive, default=40, help='Fiches par URL de recherche')
+    parser.add_argument('--limit', type=positive, help='Fiches par recherche (40, 100 pour le 94 de Century 21)')
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--http-only', action='store_true')
     modes.add_argument('--chromium-only', action='store_true')

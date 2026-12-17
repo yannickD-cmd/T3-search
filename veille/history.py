@@ -1,6 +1,7 @@
 import json
 import sqlite3
 import uuid
+from urllib.parse import urlsplit
 from collections import defaultdict
 
 from .collect import stamp
@@ -14,11 +15,14 @@ def dump(data):
 
 
 def publication_key(d):
+    if d['site'] == 'Century 21' and urlsplit(d['url']).hostname != 'www.century21.fr':
+        return d['site'] + ':' + clean(d['url'])
     return d['site'] + ':' + (d.get('ref') or clean(d['url']))
 
 
 def same(a, b):
-    if a['site'] == b['site']:
+    if a['site'] == b['site'] and (a['site'] != 'Century 21' or
+                                   urlsplit(a['url']).hostname == urlsplit(b['url']).hostname):
         return False
     if a.get('shared_ref') and a['shared_ref'] == b.get('shared_ref'):
         return True

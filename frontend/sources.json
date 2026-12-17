@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-17",
   "sources": [
     {
       "name": "Accès Logement",
@@ -133,10 +133,6 @@
           "url": "https://www.bienici.com/recherche/location/val-de-marne-94/3-pieces"
         },
         {
-          "label": "Orly",
-          "url": "https://www.bienici.com/recherche/location/orly-94310/3-pieces"
-        },
-        {
           "label": "Rungis",
           "url": "https://www.bienici.com/recherche/location/rungis-94150/3-pieces"
         },
@@ -163,9 +159,14 @@
         {
           "label": "Villejuif",
           "url": "https://www.bienici.com/recherche/location/villejuif-94800/3-pieces"
+        },
+        {
+          "label": "Orly",
+          "url": "https://www.bienici.com/recherche/location/orly-94310/3-pieces"
         }
       ],
-      "browserAttempts": 7
+      "browserAttempts": 7,
+      "browser": "Chromium"
     },
     {
       "name": "Bienvéo",
@@ -203,46 +204,128 @@
     {
       "name": "Century 21",
       "status": "fiches",
-      "read": 65,
-      "terms": null,
-      "reason": "",
-      "partial": true,
-      "searches": [
-        {
-          "label": "Val-de-Marne",
-          "url": "https://www.century21.fr/annonces/location-appartement/d-94_val_de_marne/"
-        }
-      ],
-      "browserAttempts": 0
-    },
-    {
-      "name": "Century 21 AARS Immo",
-      "status": "fiches",
-      "read": 9,
+      "read": 198,
       "terms": null,
       "reason": "",
       "partial": false,
       "searches": [
+        {
+          "label": "Rungis",
+          "url": "https://www.century21.fr/annonces/location-appartement/v-rungis/"
+        },
+        {
+          "label": "Cachan",
+          "url": "https://www.century21.fr/annonces/location-appartement/v-cachan/"
+        },
+        {
+          "label": "L’Haÿ-les-Roses",
+          "url": "https://www.century21.fr/annonces/location-appartement/cpv-94240_l%2Bhay%2Bles%2Broses/"
+        },
+        {
+          "label": "Fresnes",
+          "url": "https://www.century21.fr/annonces/location-appartement/cpv-94260_fresnes/"
+        },
+        {
+          "label": "Orly",
+          "url": "https://www.century21.fr/annonces/location-appartement/v-orly/"
+        },
+        {
+          "label": "Thiais",
+          "url": "https://www.century21.fr/annonces/location-appartement/v-thiais/"
+        },
+        {
+          "label": "Chevilly-Larue",
+          "url": "https://www.century21.fr/annonces/location-appartement/cpv-94550_chevilly%2Blarue/"
+        },
+        {
+          "label": "Villejuif",
+          "url": "https://www.century21.fr/annonces/location-appartement/v-villejuif/"
+        },
+        {
+          "label": "Val-de-Marne",
+          "url": "https://www.century21.fr/annonces/location-appartement/d-94_val_de_marne/"
+        },
+        {
+          "label": "Eureka · Fresnes",
+          "url": "https://www.century21eureka.com/annonces/location-appartement/"
+        },
+        {
+          "label": "Les Arcades · Cachan",
+          "url": "https://www.century21-les-arcades-cachan.com/annonces/location-appartement/"
+        },
+        {
+          "label": "K.B. Immobilier · Villejuif",
+          "url": "https://www.century21kbimmobiliervillejuif.com/annonces/location-appartement/"
+        }
+      ],
+      "coverage": {
+        "links": 122,
+        "read": 122,
+        "towns": {
+          "Fresnes": 12,
+          "Thiais": 4,
+          "Orly": 5,
+          "Villejuif": 4,
+          "Chevilly-Larue": 1
+        },
+        "candidates": 6
+      },
+      "browserAttempts": 16,
+      "browser": "Chromium"
+    },
+    {
+      "name": "Century 21 AARS Immo",
+      "status": "fiches",
+      "read": 20,
+      "terms": null,
+      "reason": "",
+      "partial": false,
+      "searches": [
+        {
+          "label": "Toutes communes",
+          "url": "https://www.century21-aars-thiais.com/annonces/location-appartement/"
+        },
         {
           "label": "Orly",
           "url": "https://www.century21-aars-thiais.com/annonces/location-appartement/v-orly/"
         }
       ],
-      "browserAttempts": 0
+      "coverage": {
+        "links": 11,
+        "read": 11,
+        "towns": {
+          "Orly": 3,
+          "Villejuif": 2,
+          "Thiais": 3
+        },
+        "candidates": 2
+      },
+      "browserAttempts": 2,
+      "browser": "Chromium"
     },
     {
       "name": "Century 21 L’Immobilière RN 20",
       "status": "fiches",
-      "read": 6,
+      "read": 3,
       "terms": null,
       "reason": "",
       "partial": false,
       "searches": [
         {
-          "label": "L’Haÿ-les-Roses",
+          "label": "Toutes communes",
           "url": "https://www.century21limmobilierern20-lhaylesroses.com/annonces/location/"
         }
-      ]
+      ],
+      "coverage": {
+        "links": 3,
+        "read": 3,
+        "towns": {
+          "Chevilly-Larue": 3
+        },
+        "candidates": 0
+      },
+      "browserAttempts": 1,
+      "browser": "Chromium"
     },
     {
       "name": "Citya",
@@ -501,11 +584,21 @@
       "partial": false,
       "searches": [
         {
-          "label": "France",
+          "label": "Val-de-Marne",
           "url": "https://www.lamy-immobilier.fr/louer/louer-un-bien/annonces-de-biens-a-louer/ile-de-france/val-de-marne-94"
         }
       ],
-      "browserAttempts": 0
+      "coverage": {
+        "links": 24,
+        "read": 24,
+        "towns": {
+          "Chevilly-Larue": 1,
+          "Villejuif": 1
+        },
+        "candidates": 2
+      },
+      "browserAttempts": 3,
+      "browser": "Chromium"
     },
     {
       "name": "Le Site Immo",
@@ -692,11 +785,15 @@
     {
       "name": "l’Adresse",
       "status": "fiches",
-      "read": 347,
+      "read": 351,
       "terms": null,
       "reason": "",
-      "partial": true,
+      "partial": false,
       "searches": [
+        {
+          "label": "Thiais",
+          "url": "https://www.ladresse.com/recherche/location/appartement/thiais-94320"
+        },
         {
           "label": "Rungis",
           "url": "https://www.ladresse.com/recherche/location/appartement/rungis-94150"
@@ -718,10 +815,6 @@
           "url": "https://www.ladresse.com/recherche/location/appartement/orly-94310"
         },
         {
-          "label": "Thiais",
-          "url": "https://www.ladresse.com/recherche/location/appartement/thiais-94320"
-        },
-        {
           "label": "Chevilly-Larue",
           "url": "https://www.ladresse.com/recherche/location/appartement/chevilly-larue-94550"
         },
@@ -734,6 +827,16 @@
           "url": "https://www.ladresse.com/recherche/location/appartement/val-de-marne-94"
         }
       ],
+      "coverage": {
+        "links": 67,
+        "read": 67,
+        "towns": {
+          "Rungis": 2,
+          "Fresnes": 2,
+          "Thiais": 5
+        },
+        "candidates": 3
+      },
       "browserAttempts": 9,
       "browser": "Chromium"
     },

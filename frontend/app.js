@@ -78,10 +78,21 @@ let listings = []
 let onlySaved = false
 let ready = false
 
+function priority(source) {
+  if (['Century 21','Lamy','l’Adresse'].includes(source)) return 0
+  if (source.startsWith('Century 21 ')) return 1
+  if (['in’li','CDC Habitat','Citya','Laforêt','Nestenn','Square Habitat','Crédit Agricole Immobilier'].includes(source)) return 2
+  return 3
+}
 function normalize(group) {
-  const offers = group.offers.filter(o => valid(o.url))
+  const offers = group.offers.filter(o => valid(o.url)).map(o => ({...o,source:agencyName(o)}))
+    .sort((a,b) => priority(a.source)-priority(b.source))
   if (!offers.length) return null
   const best = offers[0]
+  // Favoris enregistrés pendant la version qui affichait une carte par URL.
+  for (const offer of offers) {
+    if (saved.delete(offer.url) || saved.delete(group.id+'-'+encodeURIComponent(offer.url))) saved.add(group.id)
+  }
   const photos = [...new Set(offers.flatMap(o => o.photos?.length ? o.photos : [o.photo]).filter(valid))]
   const item = { ...best, id: group.id, offers, photos, town: best.town || best.postal || 'Ville à vérifier' }
   for (const key of ['area','beds','rooms','district','furnished','floor','parking']) {
@@ -118,7 +129,7 @@ function gallery(d, large=false, start=0) {
   image.referrerPolicy = 'no-referrer'
   image.decoding = 'async'
   const open = button('open',large ? 'Agrandir ou réduire la photo' : 'Voir le logement à ' + d.town,
-    () => large ? node.classList.toggle('full') : details(d,index),image)
+    () => large ? node.classList.toggle('full') : inspect(d,index),image)
   const dots = el('div','dots')
   const prev = button('circle prev','Photo précédente', () => move(-1),icon('prev'))
   const next = button('circle next','Photo suivante', () => move(1),icon('next'))
@@ -151,30 +162,53 @@ function gallery(d, large=false, start=0) {
 function count() {
   $('#count').textContent = listings.filter(d => saved.has(d.id)).length
 }
-function card(d) {
+function inspect(d,index=0) {
+  if (d.offers.length === 1) return details(d,index)
+  history.pushState({fromGrid:true},'', '#groupe/'+encodeURIComponent(d.id))
+  render()
+  window.scrollTo(0,0)
+  $('#groupIntro h1').focus()
+}
+function card(d,inside=false) {
   const media = gallery(d)
   const fav = button('circle heart','Favori à ' + d.town,() => {
     if (saved.has(d.id)) saved.delete(d.id)
     else saved.add(d.id)
     persist('t3-saved',saved)
     fav.setAttribute('aria-pressed', String(saved.has(d.id)))
-    if (onlySaved) render()
+    if (onlySaved || $('#individual').checked) render()
     else count()
   },icon('heart'))
   fav.setAttribute('aria-pressed',String(saved.has(d.id)))
-  media.append(el('span','source',formatSource(d.source) + (d.offers.length>1 ? ' +'+(d.offers.length-1) : '')),fav)
-  const place = button('place', 'Détails à ' + d.town, () => details(d),d.town)
+  const name = formatSource(d.source)
+  const badge = d.offers.length === 1 ? el('span','source',name) :
+    button('source',name+' · Voir les '+d.offers.length+' annonces',
+      () => inspect(d),
+      name+' · '+d.offers.length+' annonces',icon('down'))
+  media.append(badge)
+  if (!inside) media.append(fav)
+  const place = button('place', 'Détails à ' + d.town, () => inspect(d),d.town)
   if (d.district || d.postal) place.append(el('span','',d.district || d.postal))
-  const actions = el('div','actions',
-    button('link','Conditions et pièces à fournir pour ' + d.town,()=>details(d,0,true),icon('doc'),'Conditions & pièces'),
-    link('Voir l’annonce',d.url))
+  const actions = d.offers.length > 1
+    ? el('div','actions',button('cta','Comparer les annonces à '+d.town,()=>inspect(d),
+        icon('folder'),'Voir les '+d.offers.length+' annonces',icon('next')))
+    : el('div','actions',
+        button('link','Conditions et pièces à fournir pour ' + d.town,()=>details(d,0,true),icon('doc'),'Conditions & pièces'),
+        link(priority(d.source) === 0 ? 'Voir chez '+name : 'Voir l’annonce',d.url))
   const checks = []
+  if (new Set(d.offers.map(o=>o.rent).filter(v=>v!=null)).size>1) checks.push('Loyers différents selon la source')
   if (!d.rooms) checks.push('Nombre de pièces à vérifier')
   if (d.lease) checks.push(d.lease)
   if (d.available) checks.push(d.available)
-  if (new Set(d.offers.map(o=>o.area).filter(Boolean)).size>1) checks.push('Surface à vérifier selon la source')
+  const areas = [...new Set(d.offers.map(o=>o.area).filter(Boolean))].sort((a,b)=>a-b)
+  if (areas.length>1) checks.push('Surfaces publiées de '+format.format(areas[0])+' à '+format.format(areas.at(-1))+' m²')
   const note = checks.length ? [el('p','caution',checks.join(' · '))] : []
-  return el('article','card',media,el('div','info',price(d),place,specs(d),...note,actions))
+  const tile = el('article','card',media,el('div','info',price(d),place,specs(d),...note,actions))
+  if (d.offers.length > 1) {
+    tile.classList.add('grouped')
+    tile.onclick = e => { if (!e.target.closest('button,a')) inspect(d) }
+  }
+  return tile
 }
 function section(title,...parts) {
   return el('section','',el('h3','',title),...parts)
@@ -216,33 +250,26 @@ function details(d, index=0, application=false) {
     features.push('LocService affiche '+money(d.published)+' en tête de fiche et '+money(d.cc)+' CC dans la description. Montant à confirmer.')
   }
   if (!d.rooms) features.push('Nombre de pièces à vérifier')
-  if (new Set(d.offers.map(o=>o.area).filter(Boolean)).size>1) {
-    features.push('Surfaces divergentes — '+d.offers.filter(o=>o.area).map(o=>formatSource(o.source)+' '+format.format(o.area)+' m²').join(', '))
-  }
   if (d.hc != null && d.charges != null && d.cc != null && d.cc !== d.hc+d.charges+(d.parkingCC||0)) {
     features.push('Le détail des charges ne correspond pas au total publié. Montant à vérifier.')
   }
   const costs = []
   for (const [key,label] of [['hc','Loyer hors charges'],['charges','Charges'],['parkingCC','Stationnement déjà inclus'],
      ['mandatory','Suppléments inclus dans le total'],['deposit','Dépôt de garantie'],['fees','Honoraires']]) {
-    const offer = d.offers.find(o => o[key] != null)
-    if (!offer || (key==='mandatory' && !offer[key])) continue
-    costs.push(el('li','',label+' · '+money(offer[key])+(d.offers.length>1 ? ' ('+formatSource(offer.source)+')':'')))
+    if (d[key] == null || (key==='mandatory' && !d[key])) continue
+    costs.push(el('li','',label+' · '+money(d[key])))
   }
   if (features.length) panel.append(el('p','meta',features.join(' · ')))
   const breakdown = costs.length ? [section('Détail du prix',el('ul','',...costs))] : []
   if (!application) panel.append(...breakdown)
   const conditions = section('Conditions de candidature')
   const documents = section('Pièces à fournir')
-  for (const o of d.offers) {
-    const {pieces,...facts} = o.conditions || {}
-    const prefix = d.offers.length>1 ? formatSource(o.source)+' — ' : ''
-    if (Object.values(facts).length) conditions.append(el('p','',prefix + [...new Set(Object.values(facts))].join(' · ')))
-    if (pieces) documents.append(el('p','',prefix+pieces))
-  }
+  const {pieces,...facts} = d.conditions || {}
+  if (Object.values(facts).length) conditions.append(el('p','',[...new Set(Object.values(facts))].join(' · ')))
+  if (pieces) documents.append(el('p','',pieces))
   if (conditions.childElementCount===1) conditions.append(el('p','','Aucune condition relevée. Vérifiez les revenus, le contrat et les garanties demandés auprès du bailleur.'))
   if (documents.childElementCount===1) documents.append(el('p','','La liste exacte des pièces reste à confirmer auprès du bailleur.'))
-  if (d.offers.some(o=>o.source==='in’li')) {
+  if (d.source==='in’li') {
     conditions.append(el('p','','En général, in’li demande un compte candidat et des revenus d’au moins trois fois le loyer. Des plafonds de ressources peuvent s’appliquer selon le dispositif. À confirmer pour cette offre.'))
     documents.append(el('p','','Pour un salarié, in’li indique notamment les trois derniers bulletins de salaire, le contrat ou une attestation employeur, les trois dernières quittances ou une attestation d’hébergement et l’avis d’imposition N−2.'),
       link('Guide de candidature in’li',inliGuide,'guide'))
@@ -251,8 +278,7 @@ function details(d, index=0, application=false) {
       link('Liste de référence sur DossierFacile',guide,'guide'))
   }
   panel.append(conditions,documents,
-    section(d.offers.length===1 ? 'Annonce originale' : 'Annonces originales',
-      el('div','sources',...d.offers.map(o => link(formatSource(o.source)+(d.offers.length>1 && o.rent!=null ? ' · '+money(o.rent):''),o.url)))),
+    section('Annonce originale',el('div','sources',link(formatSource(d.source),d.url))),
     el('p','meta note','Dernière observation le '+when(d.seen)+'. Disponibilité à vérifier.'))
   if (application) {
     panel.append(...breakdown)
@@ -262,20 +288,38 @@ function details(d, index=0, application=false) {
 function empty(heading,description,label,action) {
   grid.replaceChildren(el('div','empty',el('h2','',heading),el('p','',description),button('cta',label,action,label)))
 }
+function leaveGroup() {
+  if (history.state?.fromGrid) return history.back()
+  history.replaceState(null,'',location.pathname+location.search)
+  render()
+}
 function render() {
   if (!ready) return
   count()
   $('#all').setAttribute('aria-pressed',String(!onlySaved))
   $('#saved').setAttribute('aria-pressed',String(onlySaved))
+  const group = listings.find(d => d.offers.length > 1 && location.hash === '#groupe/'+encodeURIComponent(d.id))
+  $('.intro').hidden = !!group
+  const intro = $('#groupIntro')
+  intro.hidden = !group
+  if (group) {
+    const heading = el('h1','',group.town+' · '+group.offers.length+' annonces')
+    heading.tabIndex = -1
+    intro.replaceChildren(button('link','Retour aux résultats',leaveGroup,icon('prev'),'Retour aux résultats'),
+      heading,el('p','meta','Ces annonces semblent concerner le même logement. Comparez les informations et choisissez le site à contacter.'))
+    grid.replaceChildren(...group.offers.map(offer => card(normalize({id:group.id,offers:[offer]}),true)))
+    return
+  }
   $('#heading').textContent = onlySaved ? 'Mes favoris' : 'Appartements T3'
   const town = $('#town').value
-  const selection = listings.filter(x => !onlySaved || saved.has(x.id))
+  const selection = listings.filter(x => !onlySaved || saved.has(x.id)).flatMap(d =>
+    $('#individual').checked ? d.offers.map(offer => normalize({id:d.id,offers:[offer]})) : [d])
   for (const option of $('#town').options) {
     if (!option.value) continue
-    const total = selection.filter(x => x.town === option.value).length
+    const total = selection.filter(x => x.offers.some(o => o.town === option.value)).length
     option.textContent = option.value + ' (' + total + ')'
   }
-  const rows = selection.filter(x => !town || town===x.town)
+  const rows = selection.filter(x => !town || x.offers.some(o => o.town === town))
   const sort = $('#sort').value
   const rank = d => {
     if (sort==='size') return -(d.area??0)
@@ -283,8 +327,10 @@ function render() {
     return d.rent == null ? Infinity : sort==='high' ? -d.rent : d.rent
   }
   rows.sort((a,b) => rank(a)-rank(b) || a.town.localeCompare(b.town,'fr'))
-  $('#result').textContent = rows.length + ' annonce'+(rows.length===1?'':'s')
-  grid.replaceChildren(...rows.map(card))
+  const total = rows.reduce((sum,d) => sum+d.offers.length,0)
+  $('#result').textContent = total + ' annonce'+(total===1?'':'s') +
+    (total > rows.length ? ' sur '+rows.length+' fiche'+(rows.length===1?'':'s') : '')
+  grid.replaceChildren(...rows.map(row => card(row)))
   if (!rows.length) {
     if (town) empty(onlySaved ? 'Aucun favori à '+town : 'Aucune annonce retenue à '+town,
       onlySaved ? 'Vous pouvez enregistrer un logement en touchant le cœur.' :
@@ -295,6 +341,7 @@ function render() {
   }
 }
 function switchTab(favorites) {
+  if (location.hash) history.replaceState(null,'',location.pathname+location.search)
   onlySaved = favorites
   $('#town').value = ''
   render()
@@ -307,7 +354,9 @@ async function load() {
     const response = await fetch('/api/listings',{signal:AbortSignal.timeout(12000)})
     if (!response.ok) throw new Error()
     const feed = await response.json()
-    listings = feed.listings.map(normalize).filter(Boolean)
+    const groups = groupPublications(feed.listings)
+    listings = groups.map(normalize).filter(Boolean)
+    persist('t3-saved',saved)
     $('#date').textContent = 'Dernière collecte le '+when(feed.updated_at)
     ready = true
     render()
@@ -316,7 +365,8 @@ async function load() {
     empty('Chargement impossible','Les annonces sont momentanément indisponibles.','Réessayer',load)
   } finally { grid.setAttribute('aria-busy','false') }
 }
-$('#town').onchange = $('#sort').onchange = render
+$('#individual').onchange = $('#town').onchange = $('#sort').onchange = render
+window.addEventListener('popstate',render)
 $('#all').onclick = () => switchTab(false)
 $('#saved').onclick = () => switchTab(true)
 const statusNames = {
@@ -342,8 +392,14 @@ async function directory() {
     input.setAttribute('aria-label',input.placeholder)
     const normalize = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')
     const rows = sources.map(s => {
-      const state = s.read ? `${s.read} fiche${s.read > 1 ? 's' : ''}${s.partial ? ' · partiel' : ''}` : statusNames[s.status] || 'À vérifier'
+      const read = s.coverage?.read ?? s.read
+      const state = read ? `${read} fiche${read > 1 ? 's' : ''}${s.partial ? ' · partiel' : ''}` : statusNames[s.status] || 'À vérifier'
       const row = el('details','sourceRow',el('summary','',s.name,el('small',s.read ? 'read' : '',state)))
+      if (s.coverage) {
+        const towns = Object.entries(s.coverage.towns).map(([town,n]) => town+' ('+n+')')
+        row.append(el('p','note',read+' fiches distinctes lues sur '+s.coverage.links+' liens. '+
+          'Communes ciblées retrouvées sur les fiches, toutes tailles confondues — '+(towns.join(', ') || 'aucune')+'.'))
+      }
       if (s.status === 'acces_bloque' && s.browser && s.browserAttempts != null) {
         row.append(el('p','note',s.browserAttempts
           ? s.browser + ' a tenté d’ouvrir la recherche. Le site a refusé la consultation automatique.'

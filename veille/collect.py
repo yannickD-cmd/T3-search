@@ -293,9 +293,9 @@ def collect(selected, pages, limit, browser, main_only=False, recent=None, chrom
         searches = getattr(site, 'SEARCHES', ()) if row['type'] != 'recherche_locale' else ()
         if searches:
             for url in searches:
-                groups[row['site']].append(dict(row, url=url, registry_url=row['url']))
+                groups[row['site'], urlsplit(url).hostname].append(dict(row, url=url, registry_url=row['url']))
         else:
-            groups[row['site']].append(row)
+            groups[row['site'], urlsplit(row['url']).hostname].append(row)
 
     def visit(rows):
         adapter = SITES.get(rows[0]['site'])
@@ -303,7 +303,8 @@ def collect(selected, pages, limit, browser, main_only=False, recent=None, chrom
         client, cache, result = Client(deadline=deadline, channel=channel), {}, []
         try:
             for row in rows:
-                state, listings = scan(row, SITES.get(row['site']), client, pages, limit, browser, cache,
+                cap = limit or getattr(adapter, 'DEFAULT_LIMITS', {}).get(row['url'], 40)
+                state, listings = scan(row, adapter, client, pages, cap, browser, cache,
                                        recent=recent, chromium_only=chromium_only, deadline=deadline)
                 if client.browser is not None:
                     state['browser_version'] = client.browser.version
@@ -320,13 +321,19 @@ def collect(selected, pages, limit, browser, main_only=False, recent=None, chrom
                     break
             else:
                 if watch and adapter:
-                    recheck(adapter, client, result, watch.get(adapter.NAME, []), min(limit, 10))
+                    recheck(adapter, client, result, watch.get(adapter.NAME, []), min(limit or 40, 10))
         finally:
             client.close()
         if progress:
             progress(rows[0]['site'], [s for s, _ in result])
         return result
 
-    batches = sorted(groups.values(), key=lambda rows: rows[0]['site'] != 'l’Adresse')
+    def priority(rows):
+        site = rows[0]['site']
+        if site in ('l’Adresse', 'Lamy') or (site == 'Century 21' and urlsplit(rows[0]['url']).hostname == 'www.century21.fr'):
+            return 0
+        return 1 if site.startswith('Century 21') else 2
+
+    batches = sorted(groups.values(), key=priority)
     with ThreadPoolExecutor(3) as pool:
         return [pair for result in pool.map(visit, batches) for pair in result]

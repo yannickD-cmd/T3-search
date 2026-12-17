@@ -1,7 +1,10 @@
 {
   "site": "Century 21",
   "hosts": [
-    "www.century21.fr"
+    "www.century21.fr",
+    "www.century21eureka.com",
+    "www.century21-les-arcades-cachan.com",
+    "www.century21kbimmobiliervillejuif.com"
   ],
   "rows": [
     30

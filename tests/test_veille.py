@@ -21,12 +21,13 @@ from sites.paruvendu import scraper as paruvendu
 from sites.le_site_immo import scraper as lesite
 from sites.lodgis import scraper as lodgis
 from sites.century_21_aars_immo import scraper as aars
+from sites.century21 import scraper as century
 from veille.registry import entries, ROOT
 from veille.http import check, clean, Client, Incident
 from veille.collect import scan, links, SITES
 from veille.evaluate import assess, CONFIG, UNKNOWN, YES, NO
 from veille.history import Store
-from veille.report import write
+from veille.report import write, agency_coverage
 
 ROW = next(r for r in entries() if r['site'] == inli.NAME)
 LINK = 'https://www.inli.fr/location-appartement-thiais-94320/ref'
@@ -41,6 +42,33 @@ def soup(body):
 
 
 class Cases(unittest.TestCase):
+    def test_century_searches_and_card(self):
+        for site in (century, SITES['l’Adresse']):
+            self.assertTrue(set(CONFIG['towns'].values()) <= set(site.ZONES.values()))
+        path = '/trouver_logement/detail/123/'
+        page = soup(f'<div class="c-the-property-thumbnail-with-content">FRESNES 94 3 pièces'
+                    f'<a href="{path}"></a><a href="{path}?came_from=/annonces/">Voir le détail</a></div>')
+        cards, _ = links(century, page, century.BASE, 1)
+        self.assertEqual(list(cards), ['https://www.century21.fr'+path])
+        self.assertIn('FRESNES 94 3 pièces', next(iter(cards.values())))
+
+    def test_agency_location_and_multiple_publications(self):
+        store = Store(':memory:')
+        self.addCleanup(store.db.close)
+        path = '/trouver_logement/detail/123/'
+        url = 'https://www.century21eureka.com'+path
+        page = soup('L’Haÿ-les-Roses (94240) <h1>Appartement F3 à louer 3 pièces 68 m²</h1>'
+                    'Ref : 27866 1 199 € par mois charges comprises 2 chambres Agence Fresnes (94260)')
+        local = dict(century.detail(page, url), site=century.NAME, seen=DATA['seen'])
+        self.assertEqual(local['postal'], '94240')
+        central = dict(local, url='https://www.century21.fr'+path)
+        state = dict(STATE, site=century.NAME, links=[url,central['url']])
+        pairs = [(state,[central,local]), (state,[central])]
+        store.record(pairs)
+        self.assertEqual(store.sql('select count(*),count(distinct home) from publications').fetchone(), (2,1))
+        self.assertEqual(set(store.pending()[0]['listing']['links']),set(state['links']))
+        self.assertEqual(agency_coverage(pairs)[century.NAME]['towns'], {'L’Haÿ-les-Roses':2})
+
     def test_inventory(self):
         rows = list(entries())
         self.assertEqual((len(rows), len({r['site'] for r in rows})), (82, 59))
@@ -138,7 +166,7 @@ class Cases(unittest.TestCase):
         doc = yaml.safe_load((ROOT / '.github/workflows/veille.yml').read_text('utf8'))
         triggers = doc.get('on', doc.get(True))
         options = triggers['workflow_dispatch']['inputs']['site']['options']
-        self.assertEqual(set(options), {'tous'} | {m.__name__.split('.')[1] for m in SITES.values()})
+        self.assertEqual(set(options), {'tous', 'agences_prioritaires'} | {m.__name__.split('.')[1] for m in SITES.values()})
 
     def test_empty_js_and_square(self):
         client = Mock()

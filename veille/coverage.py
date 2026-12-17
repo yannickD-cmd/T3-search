@@ -14,7 +14,7 @@ from .registry import ROOT, entries
 def build(paths):
     registry = {r['index']: r for r in entries()}
     # Un rapport plus récent remplace les anciennes observations de la même recherche.
-    by_id = {}
+    by_id, agencies = {}, {}
     for path in paths:
         report = json.loads(path.read_text(encoding='utf8'))
         batch = defaultdict(list)
@@ -27,6 +27,8 @@ def build(paths):
         for idx, states in batch.items():
             if idx not in by_id or states[0]['at'] >= by_id[idx][0]['at']:
                 by_id[idx] = states
+                name = states[0]['site']
+                agencies[name] = report.get('agencies', {}).get(name)
     if registry.keys() != by_id.keys():
         raise ValueError(f'Recherches manquantes : {sorted(registry.keys() - by_id.keys())}')
     for idx, row in registry.items():
@@ -72,8 +74,10 @@ def build(paths):
                               reason=' · '.join(reasons).replace('ValueError', 'Champs de fiche non reconnus'),
                               partial=any(s['more'] or s['incidents'] or s['reason'] for s in searches),
                               searches=[dict(label=v, url=k) for k, v in links.items()]))
-        if all('browser_attempts' in s for s in searches):
-            directory[-1]['browserAttempts'] = sum(s['browser_attempts'] for s in searches)
+        if agencies.get(name):
+            directory[-1]['coverage'] = agencies[name]
+        if any('browser_attempts' in s for s in searches):
+            directory[-1]['browserAttempts'] = sum(s.get('browser_attempts', 0) for s in searches)
             if all(s['mode'] == 'chrome' for s in searches):
                 directory[-1]['browser'] = 'Google Chrome'
             elif all('chromium' in s['mode'] for s in searches):

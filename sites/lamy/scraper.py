@@ -3,6 +3,7 @@ from veille.registry import PILOT
 
 NAME = "Lamy"
 PATTERN = PILOT[NAME][1]
+ZONES = {PILOT[NAME][0]: 'Val-de-Marne'}
 
 
 def detail(soup, url):

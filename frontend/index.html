@@ -9,6 +9,7 @@
   <link rel="icon" href="/icon.svg">
   <link rel="preload" href="/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
+  <script defer src="/groups.js"></script>
   <script defer src="/app.js"></script>
 </head>
 <body>
@@ -31,6 +32,7 @@
           <span class="dot">·</span> 45 m² min. <span class="dot">·</span> 1 300 € CC max.
           <span class="dot">·</span> <span id="result" aria-live="polite">Chargement…</span>
         </p>
+        <label id="separate"><input type="checkbox" id="individual"> Afficher chaque annonce séparément</label>
       </div>
       <div class="filters">
         <label><span data-icon="map"></span><select id="town" aria-label="Filtrer par ville">
@@ -47,6 +49,7 @@
         <label><span data-icon="sort"></span><select id="sort" aria-label="Trier les annonces"><option value="price">Prix croissant</option><option value="high">Prix décroissant</option><option value="size">Surface décroissante</option><option value="date">Plus récentes</option></select><span data-icon="down"></span></label>
       </div>
     </div>
+    <div id="groupIntro" hidden></div>
     <section class="grid" id="grid" aria-label="Logements" aria-busy="true"></section>
     <noscript>Activez JavaScript pour consulter les annonces.</noscript>
     <footer><span id="date"></span><button id="coverage">Couverture partielle · Voir les 59 sources</button><span>Disponibilité et conditions à confirmer auprès du bailleur.</span></footer>
