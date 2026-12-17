@@ -2,6 +2,8 @@
 
 const $ = selector => document.querySelector(selector)
 const icons = {
+  archive: 'M3 4h18v5H3zM5 9v11h14V9M10 13h4',
+  restore: 'M4 10h10a6 6 0 0 1 0 12h-2M9 5l-5 5 5 5',
   heart: 'M20.5 4.9a5.6 5.6 0 0 0-7.9 0l-.6.7-.7-.7a5.6 5.6 0 0 0-7.9 7.9L12 21l8.5-8.2a5.6 5.6 0 0 0 0-7.9Z',
   folder: 'M3 19V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM3 10h18',
   pin: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
@@ -75,8 +77,54 @@ const formatSource = s => s.replace("Bien'ici", 'Bien’ici')
 const guide = 'https://aide.dossierfacile.logement.gouv.fr/fr/article/liste-des-documents-a-fournir-scnv25/'
 const inliGuide = 'https://www.inli.fr/___aide-conseils'
 let listings = []
-let onlySaved = false
+let tab = location.hash.startsWith('#archives/') ? 'archives' : 'all'
 let ready = false
+let feedUnavailable = false
+const archiveKey = 't3-archives'
+function readArchives() {
+  const rows = [...read(archiveKey)].filter(row => row?.id && valid(row.offer?.url) && typeof row.offer.source === 'string')
+  return new Map(rows.map(row => [row.offer.url,row]))
+}
+let archived = readArchives()
+let noticeTimer
+
+function notify(message, undo) {
+  const notice = $('#notice')
+  notice.replaceChildren(message)
+  if (undo) notice.append(button('','Annuler',undo,'Annuler'))
+  notice.hidden = false
+  clearTimeout(noticeTimer)
+  noticeTimer = setTimeout(() => { notice.hidden = true }, 6500)
+}
+
+function setArchived(d, removing, undo=false) {
+  const next = readArchives()
+  for (const offer of d.offers) {
+    if (removing) next.delete(offer.url)
+    else next.set(offer.url,{id:d.id,offer})
+  }
+  try {
+    localStorage.setItem(archiveKey,JSON.stringify([...next.values()]))
+  } catch {
+    notify('Impossible de modifier les archives. Vérifiez le stockage du navigateur.')
+    return
+  }
+  archived = next
+  render()
+  const n = d.offers.length
+  const message = n === 1 ? 'Annonce '+(removing ? 'restaurée' : 'archivée')
+    : n+' annonces '+(removing ? 'restaurées' : 'archivées')
+  notify(undo ? 'Action annulée' : message,undo ? null : () => setArchived(d,!removing,true))
+}
+
+function visibleHomes() {
+  if (tab === 'archives') {
+    return groupPublications([...archived.values()].map(({id,offer}) => ({id,offers:[offer]})))
+      .map(normalize).filter(Boolean)
+  }
+  return listings.filter(d => tab !== 'saved' || saved.has(d.id)).map(d =>
+    normalize({id:d.id,offers:d.offers.filter(o => !archived.has(o.url))})).filter(Boolean)
+}
 
 function priority(source) {
   if (['Century 21','Lamy','l’Adresse'].includes(source)) return 0
@@ -160,11 +208,15 @@ function gallery(d, large=false, start=0) {
   return node
 }
 function count() {
-  $('#count').textContent = listings.filter(d => saved.has(d.id)).length
+  $('#count').textContent = listings.filter(d => saved.has(d.id) && d.offers.some(o => !archived.has(o.url))).length
+  $('#archiveCount').textContent = new Set([...archived.values()].map(row => row.id)).size
+}
+function groupHash(id) {
+  return (tab === 'archives' ? '#archives/' : '#groupe/')+encodeURIComponent(id)
 }
 function inspect(d,index=0) {
   if (d.offers.length === 1) return details(d,index)
-  history.pushState({fromGrid:true},'', '#groupe/'+encodeURIComponent(d.id))
+  history.pushState({fromGrid:true},'', groupHash(d.id))
   render()
   window.scrollTo(0,0)
   $('#groupIntro h1').focus()
@@ -176,7 +228,7 @@ function card(d,inside=false) {
     else saved.add(d.id)
     persist('t3-saved',saved)
     fav.setAttribute('aria-pressed', String(saved.has(d.id)))
-    if (onlySaved || $('#individual').checked) render()
+    if (tab === 'saved' || $('#individual').checked) render()
     else count()
   },icon('heart'))
   fav.setAttribute('aria-pressed',String(saved.has(d.id)))
@@ -186,7 +238,7 @@ function card(d,inside=false) {
       () => inspect(d),
       name+' · '+d.offers.length+' annonces',icon('down'))
   media.append(badge)
-  if (!inside) media.append(fav)
+  if (!inside && tab !== 'archives') media.append(fav)
   const place = button('place', 'Détails à ' + d.town, () => inspect(d),d.town)
   if (d.district || d.postal) place.append(el('span','',d.district || d.postal))
   const actions = d.offers.length > 1
@@ -203,7 +255,11 @@ function card(d,inside=false) {
   const areas = [...new Set(d.offers.map(o=>o.area).filter(Boolean))].sort((a,b)=>a-b)
   if (areas.length>1) checks.push('Surfaces publiées de '+format.format(areas[0])+' à '+format.format(areas.at(-1))+' m²')
   const note = checks.length ? [el('p','caution',checks.join(' · '))] : []
-  const tile = el('article','card',media,el('div','info',price(d),place,specs(d),...note,actions))
+  const restoring = tab === 'archives'
+  const label = (restoring ? 'Restaurer' : 'Archiver') + (d.offers.length > 1 ? ' les '+d.offers.length+' annonces' : '')
+  const archive = button('archiveAction',label+' · '+d.town+' · '+name,()=>setArchived(d,restoring),
+    icon(restoring ? 'restore' : 'archive'),label)
+  const tile = el('article','card',media,el('div','info',price(d),place,specs(d),...note,actions,archive))
   if (d.offers.length > 1) {
     tile.classList.add('grouped')
     tile.onclick = e => { if (!e.target.closest('button,a')) inspect(d) }
@@ -296,23 +352,35 @@ function leaveGroup() {
 function render() {
   if (!ready) return
   count()
-  $('#all').setAttribute('aria-pressed',String(!onlySaved))
-  $('#saved').setAttribute('aria-pressed',String(onlySaved))
-  const group = listings.find(d => d.offers.length > 1 && location.hash === '#groupe/'+encodeURIComponent(d.id))
+  for (const name of ['all','saved','archives']) $('#'+name).setAttribute('aria-pressed',String(tab===name))
+  if (feedUnavailable && tab !== 'archives') {
+    $('.intro').hidden = false
+    $('#groupIntro').hidden = true
+    $('#archiveNote').hidden = true
+    $('#heading').textContent = tab === 'saved' ? 'Mes favoris' : 'Appartements T3'
+    $('#result').textContent = 'Indisponible'
+    empty('Chargement impossible','Les annonces sont momentanément indisponibles.','Réessayer',load)
+    return
+  }
+  const homes = visibleHomes()
+  const group = homes.find(d => location.hash === groupHash(d.id))
+  if (!group && /^#(groupe|archives)\//.test(location.hash)) history.replaceState(null,'',location.pathname+location.search)
   $('.intro').hidden = !!group
   const intro = $('#groupIntro')
   intro.hidden = !group
   if (group) {
-    const heading = el('h1','',group.town+' · '+group.offers.length+' annonces')
+    const heading = el('h1','',group.town+' · '+group.offers.length+' annonce'+(group.offers.length>1?'s':''))
     heading.tabIndex = -1
     intro.replaceChildren(button('link','Retour aux résultats',leaveGroup,icon('prev'),'Retour aux résultats'),
-      heading,el('p','meta','Ces annonces semblent concerner le même logement. Comparez les informations et choisissez le site à contacter.'))
+      heading,el('p','meta',tab === 'archives' ? 'Restaurez chaque publication séparément ou revenez aux archives pour restaurer le groupe.' :
+        'Chaque bouton Archiver concerne uniquement la publication de ce site.'))
     grid.replaceChildren(...group.offers.map(offer => card(normalize({id:group.id,offers:[offer]}),true)))
     return
   }
-  $('#heading').textContent = onlySaved ? 'Mes favoris' : 'Appartements T3'
+  $('#heading').textContent = {saved:'Mes favoris',archives:'Mes archives',all:'Appartements T3'}[tab]
+  $('#archiveNote').hidden = tab !== 'archives'
   const town = $('#town').value
-  const selection = listings.filter(x => !onlySaved || saved.has(x.id)).flatMap(d =>
+  const selection = homes.flatMap(d =>
     $('#individual').checked ? d.offers.map(offer => normalize({id:d.id,offers:[offer]})) : [d])
   for (const option of $('#town').options) {
     if (!option.value) continue
@@ -332,17 +400,18 @@ function render() {
     (total > rows.length ? ' sur '+rows.length+' fiche'+(rows.length===1?'':'s') : '')
   grid.replaceChildren(...rows.map(row => card(row)))
   if (!rows.length) {
-    if (town) empty(onlySaved ? 'Aucun favori à '+town : 'Aucune annonce retenue à '+town,
-      onlySaved ? 'Vous pouvez enregistrer un logement en touchant le cœur.' :
-        'Aucune fiche consultée dans cette commune ne correspond aux critères actuels. La recherche ne couvre encore qu’une partie des offres.',
+    if (town) empty((tab==='saved' ? 'Aucun favori à ' : tab==='archives' ? 'Aucune archive à ' : 'Aucune annonce retenue à ')+town,
+      'Sélectionnez une autre commune pour élargir la recherche.',
       'Toutes les villes',()=>{$('#town').value='';render()})
-    else if (onlySaved) empty('Aucun favori','Touchez le cœur sur une annonce pour la retrouver ici.','Voir les annonces',()=>switchTab(false))
+    else if (tab==='archives') empty('Aucune annonce archivée','Utilisez Archiver sur une fiche pour la retrouver ici.','Voir les annonces',()=>switchTab('all'))
+    else if (tab==='saved') empty('Aucun favori','Touchez le cœur sur une annonce pour la retrouver ici.','Voir les annonces',()=>switchTab('all'))
+    else if (archived.size) empty('Aucune annonce à afficher','Les annonces archivées restent consultables.','Voir les archives',()=>switchTab('archives'))
     else empty('Aucune annonce pour le moment','Revenez après la prochaine collecte.','Actualiser',load)
   }
 }
-function switchTab(favorites) {
+function switchTab(name) {
   if (location.hash) history.replaceState(null,'',location.pathname+location.search)
-  onlySaved = favorites
+  tab = name
   $('#town').value = ''
   render()
 }
@@ -358,17 +427,27 @@ async function load() {
     listings = groups.map(normalize).filter(Boolean)
     persist('t3-saved',saved)
     $('#date').textContent = 'Dernière collecte le '+when(feed.updated_at)
-    ready = true
-    render()
+    feedUnavailable = false
   } catch {
-    $('#result').textContent = 'Indisponible'
-    empty('Chargement impossible','Les annonces sont momentanément indisponibles.','Réessayer',load)
-  } finally { grid.setAttribute('aria-busy','false') }
+    feedUnavailable = true
+  }
+  ready = true
+  grid.setAttribute('aria-busy','false')
+  render()
 }
 $('#individual').onchange = $('#town').onchange = $('#sort').onchange = render
-window.addEventListener('popstate',render)
-$('#all').onclick = () => switchTab(false)
-$('#saved').onclick = () => switchTab(true)
+window.addEventListener('popstate',() => {
+  if (location.hash.startsWith('#archives/')) tab = 'archives'
+  if (location.hash.startsWith('#groupe/') && tab === 'archives') tab = 'all'
+  render()
+})
+window.addEventListener('storage',e => {
+  if (e.key === archiveKey || e.key === null) {
+    archived = readArchives()
+    render()
+  }
+})
+for (const name of ['all','saved','archives']) $('#'+name).onclick = () => switchTab(name)
 const statusNames = {
   vide_confirme: 'Recherche vide', acces_bloque: 'Accès bloqué',
   manuel: 'Consultation manuelle', compte_requis: 'Compte requis',
