@@ -13,6 +13,10 @@ def dump(data):
     return json.dumps(data, ensure_ascii=False, sort_keys=True)
 
 
+def publication_key(d):
+    return d['site'] + ':' + (d.get('ref') or clean(d['url']))
+
+
 def same(a, b):
     if a['site'] == b['site']:
         return False
@@ -94,7 +98,18 @@ class Store:
             self.db.commit()  # Pas de transaction ouverte pendant les requêtes réseau.
         return recent
 
-    def record(self, pairs):
+    def watch(self):
+        groups = defaultdict(list)
+        for payload, in self.sql('select payload from publications where active=1'):
+            data = json.loads(payload)
+            if data['status'] != NO:
+                groups[data['site']].append(data)
+        for items in groups.values():
+            items.sort(key=lambda d: d.get('checked_at', ''))
+        self.db.commit()
+        return groups
+
+    def record(self, pairs, queue_mail=False):
         run = uuid.uuid4().hex
         states = [s for s, _ in pairs]
         if self.pg:
@@ -113,7 +128,7 @@ class Store:
         touched, seen = set(), set()
         for state, listings in pairs:
             for d in listings:
-                key = d['site'] + ':' + (d.get('ref') or clean(d['url']))
+                key = publication_key(d)
                 if key in seen:
                     continue
                 seen.add(key)
@@ -124,7 +139,8 @@ class Store:
                     home = matches[0] if len(matches) == 1 else uuid.uuid4().hex
                 previous = current[home].get(key)
                 payload = dump(data)
-                self.sql("""insert into publications values(?,?,?,?,?,?,1,?)
+                self.sql("""insert into publications(key_id,home,source,url,first_seen,last_seen,active,payload)
+                         values(?,?,?,?,?,?,1,?)
                          on conflict(key_id) do update set last_seen=excluded.last_seen,
                          active=1,payload=excluded.payload,url=excluded.url""",
                          key, home, d['site'], d['url'], d['seen'], d['seen'], payload)
@@ -132,27 +148,81 @@ class Store:
                     self.sql('insert into versions values(?,?,?)', run, key, payload)
                 touched.add(home)
                 current[home][key] = data
-        for state in states:
-            for incident in state['incidents']:
-                if incident['status'] != 'indisponible':
+        checks = {(s['site'], c['url']): (s['at'], c) for s in states for c in s.get('rechecks', [])}
+        gone = {(s['site'], i['url']): i for s in states for i in s['incidents'] if i['status'] == 'indisponible'}
+        for home, items in current.items():
+            for key, data in list(items.items()):
+                identity = data['site'], data['url']
+                if key in seen or (identity not in checks and identity not in gone):
                     continue
-                for home, items in current.items():
-                    for key, data in list(items.items()):
-                        if key not in seen and data['url'] == incident['url'] and data['site'] == state['site']:
-                            self.sql('update publications set active=0 where key_id=?', key)
-                            self.sql('insert into versions values(?,?,?)', run, key, dump(incident))
-                            del items[key]
+                first_missing = 'disappeared_at' not in data
+                if identity in checks:
+                    at, check = checks[identity]
+                    data.setdefault('disappeared_at', at)
+                    if check['status'] != 'à vérifier':
+                        data['checked_at'] = check['at']
+                    data['check_status'] = check['status']
+                removed = identity in gone
+                if removed:
+                    incident = gone[identity]
+                    data.update(availability='indisponible', unavailable_at=incident.get('at') or stamp(),
+                                withdrawal=incident)
+                    del items[key]
+                payload = dump(data)
+                self.sql('update publications set active=?,payload=? where key_id=?', int(not removed), payload, key)
+                if removed or first_missing:
+                    self.sql('insert into versions values(?,?,?)', run, key, payload)
         for home in sorted(touched):
             items = list(current[home].values())
             kind = change(old[home], items)
             if kind:
                 event = summary(items)
+                if queue_mail and kind in ('Nouvelle piste', 'Entrée dans le budget'):
+                    event['email_requested'] = True
                 event['possible_duplicate'] = any(close(event, other)
                     for h, group in current.items() if home != h for other in group.values())
                 self.sql('insert into events(run_id,home,kind,payload) values(?,?,?,?)',
                          run, home, kind, dump(event))
         self.db.commit()
         return run
+
+    def source_metrics(self, pairs, run):
+        """Mesurer uniquement les fiches du lot, rapprochées de l'inventaire actif."""
+        groups, keys = defaultdict(list), set()
+        for state, items in pairs:
+            groups[state['site']].append(state)
+            keys.update(publication_key(d) for d in items)
+        seen, homes, contributors = defaultdict(set), defaultdict(set), defaultdict(set)
+        for key, home, payload in self.sql('select key_id,home,payload from publications where active=1'):
+            data = json.loads(payload)
+            site = data['site']
+            if key in keys:
+                seen[site].add(key)
+            if data['status'] != NO:
+                contributors[home].add(site)
+                if key in keys:
+                    homes[site].add(home)
+        previous = defaultdict(list)
+        for coverage, in self.sql('select coverage from runs where id <> ? order by started desc limit 30', run):
+            batch = defaultdict(list)
+            for state in json.loads(coverage):
+                batch[state['site']].append(state)
+            for site, states in batch.items():
+                previous[site].append(states)
+        metrics = {}
+        for site, states in groups.items():
+            success, failures = None, 0
+            for batch in [states] + previous[site]:
+                valid = [s['at'] for s in batch if s['details'] or s['status'] == 'vide_confirme']
+                if valid:
+                    success = max(valid)
+                    break
+                failures += 1
+            metrics[site] = dict(last_checked_at=max(s['at'] for s in states), last_success_at=success,
+                                 consecutive_failures=failures, listings_found=len(seen[site]),
+                                 candidates=len(homes[site]),
+                                 unique_listings=sum(len(contributors[h]) == 1 for h in homes[site]))
+        return metrics
 
     def pending(self):
         return [dict(run=r, home=h, kind=k, listing=json.loads(p)) for r, h, k, p in

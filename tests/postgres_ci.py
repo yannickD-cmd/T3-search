@@ -14,6 +14,7 @@ with psycopg.connect(DSN) as conn:
 for expected in [1, 0]:
     store = Store(None, DSN)
     store.sql('set role t3_collector')
+    assert store.sql("select has_column_privilege(current_user, 'veille_t3.events', 'notified', 'UPDATE')").fetchone()[0]
     assert not store.sql("select has_table_privilege(current_user, 'veille_t3.events', 'DELETE')").fetchone()[0]
     store.record([(dict(STATE, attempted=[DATA['url']]), [
         dict(DATA, area=45, private_marker='omit_this', dossier={'internal':'omit_this'}),

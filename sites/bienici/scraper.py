@@ -1,9 +1,15 @@
-from veille.extract import text, match, parse
+from veille.catalogue import town_slug
+from veille.extract import CONFIG, text, match, parse
 from veille.registry import PILOT
 
 NAME = "Bien'ici"
 PATTERN = PILOT[NAME][1]
 BROWSER = True
+ZONES = {f'https://www.bienici.com/recherche/location/{town_slug(town)}-{cp}/3-pieces': town
+         for cp, town in CONFIG['towns'].items()}
+ZONES[PILOT[NAME][0]] = 'Val-de-Marne'
+# Orly est également sélectionnée par la ligne 68 du CSV.
+SEARCHES = tuple(url for url in ZONES if '/orly-94310/' not in url)
 
 
 def detail(soup, url):

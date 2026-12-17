@@ -21,7 +21,7 @@ on:
         options: [auto, chromium, http]
         default: auto
   schedule:
-    - cron: '0 7 * * *'
+    - cron: '0 7,19 * * *'
       timezone: Europe/Paris
 permissions:
   contents: read
@@ -78,3 +78,11 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python run.py --ack
+      - name: Alertes Gmail
+        if: always() && github.event_name == 'schedule' && steps.collect.outcome == 'success'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+        run: python -m veille.mail

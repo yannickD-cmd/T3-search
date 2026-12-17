@@ -29,7 +29,12 @@ def clean(url):
 
 
 def local(url, base):
-    u = urlsplit(url)
+    if not isinstance(url, str):
+        return False
+    try:
+        u = urlsplit(url)
+    except ValueError:
+        return False
     return u.scheme == 'https' and u.netloc == urlsplit(base).netloc and not u.username
 
 
@@ -220,7 +225,8 @@ class Client:
                     check(r.status, page.url, BeautifulSoup(page.content(), 'html.parser'))
                     # Les listes différées se remplissent parfois au défilement.
                     for _ in range(3):
-                        for href, label in page.eval_on_selector_all('a[href]', 'a => a.map(n=>[n.href,n.innerText])'):
+                        for href, label in page.eval_on_selector_all(
+                                'a[href]', 'a => a.filter(n => n instanceof HTMLAnchorElement).map(n=>[n.href,n.innerText])'):
                             if local(href, url) and (href not in anchors or len(label or '') > len(anchors[href])):
                                 anchors[href] = label or ''
                         page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')

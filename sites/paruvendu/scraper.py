@@ -10,6 +10,10 @@ def detail(soup, url):
     shared = match(r'ParuVendu (\d+_\d+_\d+)\b', body)
     if shared and 'CENTURY 21' in body.upper():
         data['shared_ref'] = 'century21:' + shared
-    data['charges'] = cents(r'dont charges mensuelles : @', body)
+    adj = match(r'ParuVendu (\d+)_5128\b', body)
+    mandate = match(r'Numéro de mandat\s*:\s*(\d+)\b', body)
+    if adj and mandate and 'ADJ GESTION' in body.upper():
+        data['shared_ref'] = f'ladresse:adj:{adj}:{mandate}'
+    data['charges'] = cents(r'dont charges(?: mensuelles|/mois)\s*:\s*@', body)
     data['deposit'] = cents(r'Dépôt garantie : @', body)
     return data

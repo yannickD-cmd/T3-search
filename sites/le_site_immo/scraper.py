@@ -1,7 +1,12 @@
 from urllib.parse import unquote
-from veille.extract import text, parse, match
+from veille.catalogue import town_slug
+from veille.extract import CONFIG, text, parse, match
 
 NAME = "Le Site Immo"
+BASE = 'https://www.lesiteimmo.com/louer/appartement-3pieces/'
+ZONES = {BASE + f'{town_slug(name)}-{cp}': name for cp, name in CONFIG['towns'].items()}
+# Chevilly-Larue possède déjà sa propre entrée dans le registre (ligne 77).
+SEARCHES = tuple(url for url in ZONES if not url.endswith('-94550'))
 PATTERN = r"^/louer/appartement-[^/]+/[^/]+/\d+$"
 
 
@@ -11,7 +16,8 @@ def detail(soup, url):
     data = parse(soup, url, location=description[:95], body=description, price=r'@ / mois charges comprises')
     ref = match(r'Réf\.\s*(\d+)\s+APPARTEMENT', body)
     # Référence de l'agence Century 21 Thiais aussi publiée par ParuVendu.
-    if ref and 'C2 Century 21 Thiais' in body and 'century21.' in body.lower():
+    if ref and 'C2 Century 21 Thiais' in body and (
+            'century21.' in body.lower() or f'Réf. {ref} · Century 21 Thiais' in text(soup.title)):
         data['shared_ref'] = 'century21:202_761_' + ref
     affiliate = soup.select_one('a[href^="https://locservice.fr/affiliations/"]')
     if affiliate:

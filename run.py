@@ -55,11 +55,11 @@ def main():
             db.acknowledge(json.loads((args.out / 'rapport.json').read_text('utf8'))['events'])
             return 0
         pairs = collect(args.sites, args.pages, args.limit, not args.http_only, args.main_only,
-                        recent=db.recent_attempts(), chromium_only=args.chromium_only,
+                        recent=db.recent_attempts(), watch=db.watch(), chromium_only=args.chromium_only,
                         max_seconds=45 * 60 if os.getenv('GITHUB_ACTIONS') else None, progress=progress)
-        run = db.record(pairs)
+        run = db.record(pairs, queue_mail=os.getenv('GITHUB_EVENT_NAME') == 'schedule')
         events = db.pending()
-        ok = write(args.out, run, pairs, events, label)
+        ok = write(args.out, run, pairs, events, label, db.source_metrics(pairs, run))
         print(len(events), 'événements,', sum(s['details'] for s, _ in pairs), 'lectures de fiches')
         if not args.defer:
             db.acknowledge(events)

@@ -181,10 +181,11 @@ class Cases(unittest.TestCase):
     def test_paris_schedule(self):
         doc = yaml.safe_load((ROOT / '.github/workflows/veille.yml').read_text('utf8'))
         triggers = doc.get('on', doc.get(True))
-        self.assertEqual(triggers['schedule'], [{'cron': '0 7 * * *', 'timezone': 'Europe/Paris'}])
+        self.assertEqual(triggers['schedule'], [{'cron': '0 7,19 * * *', 'timezone': 'Europe/Paris'}])
         self.assertEqual(triggers['workflow_dispatch']['inputs']['mode']['default'], 'auto')
         self.assertEqual(triggers['workflow_dispatch']['inputs']['site']['default'], 'tous')
         for month, hour in ((1, 6), (7, 5)):
+            self.assertEqual(datetime(2027, month, 5, 19, tzinfo=ZoneInfo('Europe/Paris')).astimezone(ZoneInfo('UTC')).hour, hour + 12)
             self.assertEqual(datetime(2027, month, 5, 7, tzinfo=ZoneInfo('Europe/Paris')).astimezone(ZoneInfo('UTC')).hour, hour)
         for file in ROOT.glob('.github/workflows/*.yml'):
             self.assertIn('jobs', yaml.safe_load(file.read_text('utf8')))

@@ -31,9 +31,11 @@ def slug(value):
 
 def prioritize(item):
     url, card = item
-    location = slug(urlsplit(url).path + ' ' + card[:140])
-    target = any(cp in location or slug(name) in location for cp, name in CONFIG['towns'].items())
-    three = re.search(r'3\s*pi[eè]ces|\b[tf]3\b', card + ' ' + url, re.I)
+    location = urlsplit(url).path + ' ' + card[:220]
+    normalized = slug(location)
+    target = any(re.search(rf'(?<!\d){cp}(?!\d)', location) or slug(name) in normalized
+                 for cp, name in CONFIG['towns'].items())
+    three = re.search(r'(?<!\d)3[\s-]*pi[eè]ces?|\b[tf][\s-]*3\b', location, re.I)
     amount = cents('@', card)
     return (not target, not three, amount is None or amount > CONFIG['budget'])
 
@@ -93,7 +95,10 @@ def parse(soup, url, *, location, price, ref=None, area=None, body=None, kind=No
                 beds=int(beds) if beds and beds.isdigit() else {'deux': 2, 'une': 1, 'trois': 3}.get((beds or '').lower()),
                 area=float(Decimal(size.replace(',', '.'))) if size else None,
                 postal=cp, town=name, address=None, district=None, precision='commune' if cp else None,
-                floor=match(r'(\d+(?:er|ème|e)? étage|rez-de-chaussée|étage :? ?\d+)', detail),
+                floor=match(r'\b(\d+(?:er|ème|e)? étage\b|rez-de-chaussée|(?<!nombre d.)(?<!nombre de )[ée]tage\s*:?\s*\d+\b)', detail),
+                building_floors=match(r'(?:immeuble|bâtiment|résidence) de (\d+) [ée]tages?', detail)
+                or match(r"nombre d.[ée]tages?(?:\(s\))?[^\d]{0,30}(\d+)", detail),
+                published_at=match(r'(?:annonce publiée le|date de publication\s*:?)\s*(\d{1,2}(?:/\d{1,2}/| \w+ )\d{4})', detail),
                 lift=match(r'(sans ascenseur|ascenseur(?: non| oui)?)', detail),
                 furnished=match(r'\b(non meublé|meublé non|meublé|location nue)\b', detail),
                 lease=match(r'\bbail (?:mobilité|civil|étudiant|de \d+ (?:mois|ans))', detail, 0),

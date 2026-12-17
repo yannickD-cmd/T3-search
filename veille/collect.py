@@ -91,10 +91,16 @@ def search_page(site, client, url, number, modes, state):
 
 def read_detail(site, client, direct, js, label):
     final, soup = client.get(direct, js)
+    return parse_detail(site, final, soup, label)
+
+
+def parse_detail(site, final, soup, label):
     if not re.search(site.PATTERN, urlsplit(final).path):
         raise Incident('erreur', 'Fiche redirigée, disponibilité à vérifier')
-    if re.search(r'annonce (?:a été retirée|n.est plus disponible)', text(soup)[:1200], re.I):
-        raise Incident('indisponible', 'Retrait explicite')
+    notice = re.search(r"\b(?:annonce|ce bien|ce logement|cet appartement) (?:a été retirée?|n['’]est plus disponible|est indisponible|a déjà été loué[e]?)\b",
+                       text(soup)[:1200], re.I)
+    if notice:
+        raise Incident('indisponible', notice.group())
     if hasattr(site, 'from_card'):
         return site.from_card(soup, final, label)
     return site.detail(soup, final)
@@ -135,6 +141,16 @@ def extract_detail(site, client, direct, modes, state, label):
         initial.setdefault('alerts', []).append('Données divergentes entre HTTP et Chromium — ' + str(differences))
         return initial
     return rendered if missing(rendered) < missing(initial) else initial
+
+
+def reading_order(cards, recent, limit):
+    """Réserver des places aux T3 locaux, sans affamer les annonces mal renseignées."""
+    ranked = {url: prioritize((url, label)) for url, label in cards.items()}
+    rotation = sorted(cards, key=lambda u: (recent.get(u, ''), ranked[u]))
+    if len(cards) <= limit or limit < 2:
+        return rotation
+    preferred = [u for u in rotation if ranked[u][:2] == (False, False)]
+    return list(dict.fromkeys(preferred[:limit // 2] + rotation))
 
 
 def scan(row, site, client, pages, limit, browser, cache, recent=None, chromium_only=False, deadline=None):
@@ -192,9 +208,10 @@ def scan(row, site, client, pages, limit, browser, cache, recent=None, chromium_
             state['more'] = bool(cards) or state['reason'] == 'Temps de collecte écoulé'
             return state, []
     state['links'] = list(cards)
-    recent = recent or {}
-    ordered = sorted(cards.items(), key=lambda item: (recent.get(item[0], ''), prioritize(item)))
-    for direct, label in ordered:
+    pending = {u: label for u, label in cards.items() if u not in cache}
+    ordered = [u for u in cards if u in cache] + reading_order(pending, recent or {}, limit)
+    for direct in ordered:
+        label = cards[direct]
         if deadline and time.monotonic() >= deadline:
             state.update(more=True, status='erreur', reason='Temps de collecte écoulé')
             break
@@ -232,8 +249,39 @@ def scan(row, site, client, pages, limit, browser, cache, recent=None, chromium_
     return state, listings
 
 
+def recheck(site, client, result, candidates, limit):
+    """Relire les absentes de leur recherche complète, après union des listes."""
+    searches = {s['url']: s for s, _ in result if s['status'] in ('ok', 'vide_confirme')
+                and not s['more'] and not s['incidents']}
+    found = {u for s, _ in result for u in s['links']}
+    for data in candidates:
+        state = searches.get(data.get('search'))
+        url = data['url']
+        if not state or url in found or not local(url, state['url']):
+            continue
+        check = dict(url=url, at=stamp(), status='à vérifier')
+        state.setdefault('rechecks', []).append(check)
+        if not limit:
+            continue
+        limit -= 1
+        try:
+            js = state['mode'] in ('chromium', 'chrome')
+            final, soup = client.get(url, js)
+            if clean(final) != clean(url):
+                raise Incident('erreur', 'Redirection à vérifier')
+            parse_detail(site, final, soup, '')
+            check['status'] = 'accessible'
+        except Exception as exc:
+            reason = getattr(exc, 'reason', type(exc).__name__)
+            status = 'indisponible' if reason == 'HTTP 410' else getattr(exc, 'status', 'erreur')
+            check.update(status=status, reason=reason)
+            state['incidents'].append(check)
+            if status in ('acces_bloque', 'compte_requis'):
+                break
+
+
 def collect(selected, pages, limit, browser, main_only=False, recent=None, chromium_only=False, max_seconds=None,
-            progress=None):
+            progress=None, watch=None):
     deadline = time.monotonic() + max_seconds if max_seconds else None
     groups = defaultdict(list)
     for row in entries():
@@ -270,11 +318,15 @@ def collect(selected, pages, limit, browser, main_only=False, recent=None, chrom
                                             reason='Collecte suspendue après demande de connexion' if stop == 'compte_requis'
                                             else 'Collecte suspendue après blocage du site'), []))
                     break
+            else:
+                if watch and adapter:
+                    recheck(adapter, client, result, watch.get(adapter.NAME, []), min(limit, 10))
         finally:
             client.close()
         if progress:
             progress(rows[0]['site'], [s for s, _ in result])
         return result
 
+    batches = sorted(groups.values(), key=lambda rows: rows[0]['site'] != 'l’Adresse')
     with ThreadPoolExecutor(3) as pool:
-        return [pair for result in pool.map(visit, groups.values()) for pair in result]
+        return [pair for result in pool.map(visit, batches) for pair in result]
